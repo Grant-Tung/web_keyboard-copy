@@ -209,26 +209,24 @@
         <div id="p-colors-total" class="color-variants__total" hidden></div>
       </div>
 
-      <!-- KHỐI 1: UPLOAD FILE ẢNH TỪ MÁY TÍNH -->
+      <!-- KHỐI 1: UPLOAD FILE ẢNH TỪ MÁY TÍNH (TỐI ĐA 5 ẢNH) -->
       <div style="grid-column:1 / -1;background:var(--p-surface);padding:16px;border-radius:16px;border:1.5px dashed rgb(0 0 0 / .16)">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <strong style="font-size:14px">🖼️ Hình ảnh sản phẩm (Upload từ máy tính)</strong>
-          <span class="muted" style="font-size:12px">Hỗ trợ file .png, .jpg, .webp (Tự động nén tối ưu)</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+          <strong style="font-size:14px">🖼️ Hình ảnh sản phẩm (<span id="p-img-count">0/5</span>)</strong>
+          <span class="muted" style="font-size:12px">Chọn nhiều ảnh .png, .jpg, .webp (tối đa 5 ảnh, ảnh đầu là ảnh đại diện)</span>
         </div>
-        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-          <div style="width:72px;height:72px;border-radius:12px;border:1.5px solid #d1d1d6;overflow:hidden;background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center">
-            <img id="p-img-preview" src="img/red-translucent.webp" style="width:100%;height:100%;object-fit:cover" alt="Preview ảnh">
-          </div>
+        <div id="p-img-list" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"></div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <div style="flex:1;min-width:220px">
-            <input type="file" id="p-img-file" accept="image/*" style="display:none">
+            <input type="file" id="p-img-file" accept="image/*" multiple style="display:none">
             <button type="button" class="btn btn--secondary btn--sm" id="btn-browse-img" style="height:40px;padding:0 16px;font-weight:600">
-              📁 Chọn file ảnh từ máy tính
+              📁 Chọn ảnh từ máy tính (tối đa 5)
             </button>
-            <span id="p-img-filename" class="muted" style="display:block;font-size:12px;margin-top:6px">Chưa tải file mới (đang dùng ảnh mặc định)</span>
+            <span id="p-img-filename" class="muted" style="display:block;font-size:12px;margin-top:6px">Chưa chọn ảnh (sẽ dùng ảnh mặc định nếu để trống)</span>
           </div>
           <div style="min-width:200px">
             <select id="p-img-preset" style="height:40px;font-size:12.5px;padding:0 10px;border-radius:10px;border:1px solid #ccc;background:#fff;width:100%">
-              <option value="">-- Hoặc chọn ảnh mẫu có sẵn --</option>
+              <option value="">-- Hoặc thêm ảnh mẫu có sẵn --</option>
               <option value="img/red-translucent.webp">Bàn phím HE Đỏ Trong Suốt (Madlions)</option>
               <option value="img/black-knob-screen.webp">Bàn phím Đen Núm Màn Hình (Hi75C)</option>
               <option value="img/cathedral-keycaps.webp">Keycap Nhà Thờ Đức Bà PBT</option>
@@ -240,7 +238,6 @@
             </select>
           </div>
         </div>
-        <input type="hidden" id="p-img" value="img/red-translucent.webp">
       </div>
 
       <!-- KHỐI 2: UPLOAD FILE ÂM THANH GÕ TỪ MÁY TÍNH -->
@@ -650,12 +647,34 @@
   // --- PRODUCT CRUD LOGIC (Thêm, Sửa, Xóa & Upload File) ---
   const modalProduct = $('#modal-product');
   const formProduct = $('#form-product');
-  const imgInput = $('#p-img');
+  const MAX_IMGS = 5;
+  let productImgs = [];
+  const imgListEl = $('#p-img-list');
+  const imgCountEl = $('#p-img-count');
   const imgPreset = $('#p-img-preset');
-  const imgPreview = $('#p-img-preview');
   const imgFileInput = $('#p-img-file');
   const btnBrowseImg = $('#btn-browse-img');
   const imgFilename = $('#p-img-filename');
+
+  function renderProductImgs() {
+    imgCountEl.textContent = `${productImgs.length}/${MAX_IMGS}`;
+    btnBrowseImg.disabled = productImgs.length >= MAX_IMGS;
+    imgListEl.innerHTML = productImgs.length
+      ? productImgs.map((src, i) => `
+        <div style="position:relative;width:72px;height:72px;border-radius:12px;border:1.5px solid #d1d1d6;overflow:hidden;background:#fff;flex-shrink:0">
+          <img src="${esc(src)}" alt="Ảnh ${i + 1}" style="width:100%;height:100%;object-fit:cover">
+          ${i === 0 ? '<span style="position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;padding:1px 5px;border-radius:6px">Chính</span>' : ''}
+          <button type="button" data-rm-img="${i}" aria-label="Xóa ảnh ${i + 1}" style="position:absolute;top:4px;right:4px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:11px;line-height:1;cursor:pointer;display:grid;place-items:center">✕</button>
+        </div>`).join('')
+      : '<span class="muted" style="font-size:12px">Chưa có ảnh nào được chọn.</span>';
+  }
+  imgListEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-rm-img]');
+    if (!btn) return;
+    productImgs.splice(Number(btn.dataset.rmImg), 1);
+    renderProductImgs();
+    imgFilename.textContent = productImgs.length ? `Đã chọn ${productImgs.length}/${MAX_IMGS} ảnh` : 'Chưa chọn ảnh (sẽ dùng ảnh mặc định nếu để trống)';
+  });
 
   const soundSelect = $('#p-sound');
   const audioFileInput = $('#p-audio-file');
@@ -747,13 +766,8 @@
   });
   colorsBox.addEventListener('input', syncColorTotal);
 
-  // 1. Upload ảnh trực tiếp từ máy tính
-  btnBrowseImg.onclick = () => imgFileInput.click();
-  imgFileInput.onchange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    imgFilename.textContent = `Đang nén ${file.name}...`;
-
+  // 1. Upload nhiều ảnh trực tiếp từ máy tính (tối đa 5 ảnh)
+  const compressImageFile = (file) => new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (re) => {
       const img = new Image();
@@ -766,25 +780,42 @@
         }
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        const compressed = canvas.toDataURL('image/jpeg', 0.85);
-        imgInput.value = compressed;
-        imgPreview.src = compressed;
-        imgFilename.textContent = `✅ Đã nhận: ${file.name} (${Math.round(compressed.length / 1024)} KB)`;
-        toast(`Đã tải ảnh "${file.name}" thành công!`);
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
       };
       img.src = re.target.result;
     };
     reader.readAsDataURL(file);
+  });
+
+  btnBrowseImg.onclick = () => imgFileInput.click();
+  imgFileInput.onchange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    imgFileInput.value = '';
+    if (!files.length) return;
+    const room = MAX_IMGS - productImgs.length;
+    if (room <= 0) return toast(`Đã đạt tối đa ${MAX_IMGS} ảnh cho mỗi sản phẩm.`);
+    const picked = files.slice(0, room);
+    if (files.length > room) toast(`Chỉ thêm được ${room} ảnh nữa (tối đa ${MAX_IMGS} ảnh).`);
+    imgFilename.textContent = `Đang nén ${picked.length} ảnh...`;
+    for (const file of picked) {
+      productImgs.push(await compressImageFile(file));
+    }
+    renderProductImgs();
+    imgFilename.textContent = `✅ Đã chọn ${productImgs.length}/${MAX_IMGS} ảnh`;
+    toast(`Đã thêm ${picked.length} ảnh thành công!`);
   };
 
   imgPreset.onchange = () => {
-    if (imgPreset.value) {
-      imgInput.value = imgPreset.value;
-      imgPreview.src = imgPreset.value;
-      imgFilename.textContent = `Đang dùng ảnh mẫu: ${imgPreset.options[imgPreset.selectedIndex].text}`;
+    if (!imgPreset.value) return;
+    if (productImgs.length >= MAX_IMGS) {
+      imgPreset.value = '';
+      return toast(`Đã đạt tối đa ${MAX_IMGS} ảnh cho mỗi sản phẩm.`);
     }
+    productImgs.push(imgPreset.value);
+    renderProductImgs();
+    imgFilename.textContent = `✅ Đã chọn ${productImgs.length}/${MAX_IMGS} ảnh`;
+    imgPreset.value = '';
   };
 
   // 2. Upload file âm thanh gõ từ máy tính (.mp3, .wav)
@@ -839,9 +870,9 @@
     formProduct.reset();
     $('#p-category').value = 'ban-phim-co';
     updateSubcatOptions('ban-phim-co', 'layout-75');
-    imgInput.value = 'img/red-translucent.webp';
-    imgPreview.src = 'img/red-translucent.webp';
-    imgFilename.textContent = 'Chưa tải file mới (đang dùng ảnh mặc định)';
+    productImgs = [];
+    renderProductImgs();
+    imgFilename.textContent = 'Chưa chọn ảnh (sẽ dùng ảnh mặc định nếu để trống)';
     audioDataInput.value = '';
     audioPlayer.src = '';
     audioPreviewWrap.style.display = 'none';
@@ -867,9 +898,9 @@
     $('#p-price').value = item.price || 0;
     $('#p-stock').value = item.stock ?? 10;
     renderColorRows(item.colors || []);
-    imgInput.value = item.img || 'img/red-translucent.webp';
-    imgPreview.src = item.img || 'img/red-translucent.webp';
-    imgFilename.textContent = item.img?.startsWith('data:') ? '✅ Đang dùng ảnh do shop tự upload' : 'Đang dùng ảnh đường dẫn / mẫu';
+    productImgs = (catProd?.imgs?.length ? [...catProd.imgs] : (item.img ? [item.img] : [])).slice(0, MAX_IMGS);
+    renderProductImgs();
+    imgFilename.textContent = productImgs.length ? `✅ Đang có ${productImgs.length}/${MAX_IMGS} ảnh` : 'Chưa có ảnh';
     
     soundSelect.value = item.soundId || '';
     const audio = catProd?.audioData; // stored once, in the catalog
@@ -926,7 +957,8 @@
     const stock = colors.length ? colorTotal(colors) : (parseInt($('#p-stock').value) || 0);
     // the catalog keeps each colour's photos (matched by id) next to the admin's name and hex
     const catColors = (old) => colors.length ? colors.map(c => ({ ...(old?.find(o => o.id === c.id) || {}), id: c.id, name: c.name, hex: c.hex })) : undefined;
-    const img = imgInput.value.trim() || 'img/red-translucent.webp';
+    const imgs = productImgs.length ? productImgs.slice(0, MAX_IMGS) : ['img/red-translucent.webp'];
+    const img = imgs[0];
     const soundId = soundSelect.value;
     const audioData = audioDataInput.value;
     const line = $('#p-line').value.trim();
@@ -963,7 +995,7 @@
         catProd.soundId = soundId;
         catProd.audioData = audioData;
         catProd.line = line;
-        catProd.imgs = [img];
+        catProd.imgs = imgs;
         catProd.colors = catColors(catProd.colors);
         catProd.inStock = stock > 0;
         catProd.adminEdited = true;
@@ -1005,7 +1037,7 @@
         soundId,
         audioData,
         line,
-        imgs: [img],
+        imgs,
         colors: catColors()
       };
       catalog.unshift(newCatProd);
