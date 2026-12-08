@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quản trị đơn hàng & Kho hàng | MoneyKeyboard</title>
+<title>Quản trị đơn hàng & Kho hàng | Keyboard</title>
 <link rel="icon" href="data:,">
 
 <meta name="robots" content="noindex">
@@ -22,7 +22,7 @@
 <body class="admin">
 <header class="admin__top">
   <div class="wrap">
-    <strong>MoneyKeyboard Admin</strong>
+    <strong>Keyboard Admin</strong>
     <nav>
       <a href="#section-orders" aria-current="page">Đơn hàng</a>
       <a href="#section-inventory">Kho hàng & Sản phẩm</a>
@@ -221,7 +221,7 @@
           <option value="Titan Elite">
           <option value="Lingbao">
           <option value="GravaStar">
-          <option value="MoneyKeyboard">
+          <option value="Keyboard">
         </datalist>
       </div>
 
@@ -438,8 +438,8 @@
 <body>
   <div class="header">
     <div>
-      <div class="logo">MONEYKEYBOARD</div>
-      <small>Hotline: 0942 109 929 · 158/65 Phạm Văn Chiêu, Gò Vấp, HCM</small>
+      <div class="logo">KEYBOARD</div>
+      <small>Hotline: 0942 109 929 · Lê Cao Lãng, Thạnh Phú HCM</small>
     </div>
     <div>
       <div class="code">${o.code}</div>
@@ -527,7 +527,7 @@
       return {
         id: p.id,
         name: p.name,
-        brand: p.brand || 'MoneyKeyboard',
+        brand: p.brand || 'Keyboard',
         category: p.category,
         subCategory: p.subCategory || '',
         price: p.price,
@@ -1043,7 +1043,7 @@
     $('#p-name').value = item.name;
     $('#p-category').value = item.category || 'ban-phim-co';
     updateSubcatOptions(item.category || 'ban-phim-co', subCat);
-    $('#p-brand').value = item.brand || 'MoneyKeyboard';
+    $('#p-brand').value = item.brand || 'Keyboard';
     $('#p-price').value = item.price || 0;
     $('#p-stock').value = item.stock ?? 10;
     renderColorRows(item.colors || []);

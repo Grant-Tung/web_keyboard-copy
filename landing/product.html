@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sản phẩm | MoneyKeyboard</title>
+<title>Sản phẩm | Keyboard</title>
 <link rel="icon" href="data:,">
 <meta name="description" content="Chọn màu, chọn switch và nghe thử tiếng gõ trước khi mua. Cọc 100.000đ, COD toàn quốc.">
 <meta name="site-kind" content="tech">
@@ -20,7 +20,7 @@
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="nav__logo" href="index.html">
-      <span class="mark" data-mark="stack" aria-hidden="true"></span>MoneyKeyboard
+      <span class="mark" data-mark="stack" aria-hidden="true"></span>Keyboard
     </a>
 
     <!-- Ô tìm kiếm ngay trung tâm thanh header + Dropdown kết quả tức thì -->
@@ -276,7 +276,7 @@
   <div class="wrap">
     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:40px;margin-bottom:48px">
       <div>
-        <p style="font-size:20px;font-weight:700;margin:0 0 12px">MoneyKeyboard</p>
+        <p style="font-size:20px;font-weight:700;margin:0 0 12px">Keyboard</p>
         <p class="muted" style="font-size:14px;line-height:1.6">Góc nhỏ đam mê bàn phím cơ custom, switch, keycap và phụ kiện mod phím chính hãng. Chất riêng trên từng phím bấm.</p>
       </div>
       <div>
@@ -290,16 +290,15 @@
       <div>
         <p style="font-size:15px;font-weight:600;margin:0 0 12px">Thông tin liên hệ</p>
         <p class="muted" style="font-size:14px;line-height:1.8">
-          📍 158/65 Phạm Văn Chiêu, Gò Vấp, HCM<br>
+          📍 Lê Cao Lãng, Thạnh Phú HCM<br>
           📞 Hotline / Zalo: <a href="tel:0942109929" style="color:inherit;font-weight:600">0942 109 929</a><br>
           🎵 TikTok: <a href="https://www.tiktok.com/@_strongxxx" target="_blank" rel="noopener" class="link">@_strongxxx</a><br>
-          📸 Instagram: <a href="https://www.instagram.com/zynxx_ori/" target="_blank" rel="noopener" class="link">@zynxx_ori</a><br>
           ⏰ Giờ hoạt động: 09:00 – 20:00 hàng ngày
         </p>
       </div>
     </div>
     <div style="border-top:1px solid rgb(0 0 0 / .07);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-      <p class="muted" style="font-size:14px;margin:0">© 2026 MoneyKeyboard. Bản quyền thuộc về MoneyKeyboard.</p>
+      <p class="muted" style="font-size:14px;margin:0">© 2026 Keyboard. Bản quyền thuộc về Keyboard.</p>
     </div>
   </div>
 </footer>
@@ -320,7 +319,7 @@
   const qs = new URLSearchParams(location.search);
   const p = CATALOG.find((x) => x.id === qs.get('id'));
   if (!p) { // a wrong or old link: say so instead of silently showing another product
-    document.title = 'Không tìm thấy sản phẩm | MoneyKeyboard';
+    document.title = 'Không tìm thấy sản phẩm | Keyboard';
     document.querySelector('main').innerHTML = '<div class="wrap" style="padding:140px 0 96px;text-align:center"><h1 style="margin:0 0 12px">Không tìm thấy sản phẩm</h1><p class="muted" style="margin:0 0 24px">Sản phẩm này không còn bán hoặc đường link bị sai.</p><a class="btn btn--primary" href="san-pham.html">Xem tất cả sản phẩm</a></div>';
     await new Promise(() => {}); // stop the rest of this page script
   }
@@ -337,7 +336,7 @@
     return list.length ? list : ['img/red-translucent.webp'];
   };
 
-  document.title = `${p.name} | MoneyKeyboard`;
+  document.title = `${p.name} | Keyboard`;
   $('#brand').textContent = p.brand;
   $('#title').textContent = p.name;
   $('#bar-name').textContent = p.name;

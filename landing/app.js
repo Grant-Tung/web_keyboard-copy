@@ -8,9 +8,9 @@ export const orderDeposit = (o) => o.deposit ?? depositFor(o.total);
 export const CONTACT_HOTLINE = '0942 109 929';
 export const CONTACT_ZALO = 'https://zalo.me/0942109929';
 export const CONTACT_TIKTOK = 'https://www.tiktok.com/@_strongxxx';
-export const CONTACT_INSTAGRAM = 'https://www.instagram.com/zynxx_ori/';
-export const CONTACT_ADDRESS = '158/65 Phạm Văn Chiêu, Gò Vấp, HCM';
-export const STORE_NAME = 'MoneyKeyboard';
+export const CONTACT_INSTAGRAM = '';
+export const CONTACT_ADDRESS = 'Lê Cao Lãng, Thạnh Phú HCM';
+export const STORE_NAME = 'Keyboard';
 
 const R = (v, c) => `assets/objects/product-render/specs/stills/keyboard-75-${v}-${c}.webp`;
 const P = (n) => `img/${n}.webp`;
@@ -418,7 +418,7 @@ const BUILTIN_CATALOG = [
   // ==========================================
   {
     id: 'kc-cathedral',
-    brand: 'MoneyKeyboard',
+    brand: 'Keyboard',
     name: 'Keycap Nhà Thờ Đức Bà PBT Dyesub 142 Phím',
     category: 'keycap',
     subCategory: 'profile-cherry',
@@ -454,7 +454,7 @@ const BUILTIN_CATALOG = [
   },
   {
     id: 'kc-artisan-koi',
-    brand: 'MoneyKeyboard',
+    brand: 'Keyboard',
     name: 'Keycap Artisan Resin Cá Koi & Sen Hồ Tây',
     category: 'keycap',
     subCategory: 'keycap-artisan',
@@ -466,7 +466,7 @@ const BUILTIN_CATALOG = [
   },
   {
     id: 'kc-piifox-cyber',
-    brand: 'MoneyKeyboard',
+    brand: 'Keyboard',
     name: 'Keycap Piifox Cyberpunk Trong Suốt Xuyên LED',
     category: 'keycap',
     subCategory: 'keycap-piifox',
@@ -482,7 +482,7 @@ const BUILTIN_CATALOG = [
   // ==========================================
   {
     id: 'acc-kanagawa-deskmat',
-    brand: 'MoneyKeyboard',
+    brand: 'Keyboard',
     name: 'Deskmat Sóng Nước Kanagawa 900x400x4mm',
     category: 'phu-kien',
     subCategory: 'deskmat',
@@ -494,7 +494,7 @@ const BUILTIN_CATALOG = [
   },
   {
     id: 'acc-coiled-cable',
-    brand: 'MoneyKeyboard',
+    brand: 'Keyboard',
     name: 'Dây Cáp Custom Coiled Cable GX16 Aviation Type-C',
     category: 'phu-kien',
     subCategory: 'day-cap-custom',
@@ -521,7 +521,7 @@ const BUILTIN_CATALOG = [
   },
   {
     id: 'acc-krytox-lube',
-    brand: 'MoneyKeyboard',
+    brand: 'Keyboard',
     name: 'Mỡ Lube Switch Krytox GPL 205g0 (Chiết 5g)',
     category: 'phu-kien',
     subCategory: 'dau-lube',
@@ -533,7 +533,7 @@ const BUILTIN_CATALOG = [
   },
   {
     id: 'acc-lube-kit',
-    brand: 'MoneyKeyboard',
+    brand: 'Keyboard',
     name: 'Bộ Dụng Cụ Mod Phím Cơ Chuyên Nghiệp (7 Món)',
     category: 'phu-kien',
     subCategory: 'dung-cu-mod-phim',
@@ -545,7 +545,7 @@ const BUILTIN_CATALOG = [
   },
   {
     id: 'acc-stab-pcb',
-    brand: 'MoneyKeyboard',
+    brand: 'Keyboard',
     name: 'Bộ Stab PCB Mount Screw-in V2 Mạ Vàng',
     category: 'phu-kien',
     subCategory: 'stab',
@@ -573,7 +573,7 @@ const BUILTIN_CATALOG = [
   },
   {
     id: 'ord-keycap-gmk',
-    brand: 'MoneyKeyboard',
+    brand: 'Keyboard',
     name: '[Order] Bộ Keycap GMK Clone Doubleshot ABS 173 Phím',
     category: 'hang-order',
     subCategory: 'keycap-order',

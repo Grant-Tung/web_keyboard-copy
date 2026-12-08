@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tác Phẩm Custom Build Theo Yêu Cầu - MoneyKeyboard</title>
+<title>Tác Phẩm Custom Build Theo Yêu Cầu - Keyboard</title>
 <link rel="icon" href="data:,">
 <meta name="description" content="Khám phá các mẫu bàn phím cơ Custom Build đã hoàn thiện: kit nhôm CNC, switch lube Krytox, keycap PBT cao cấp, mod âm thock / clack theo gu riêng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,7 +90,7 @@
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="nav__logo" href="index.html">
-      <span class="mark" data-mark="stack" aria-hidden="true"></span>MoneyKeyboard
+      <span class="mark" data-mark="stack" aria-hidden="true"></span>Keyboard
     </a>
 
     <!-- Ô tìm kiếm ngay trung tâm thanh header + Dropdown kết quả tức thì -->
@@ -473,9 +473,6 @@
       <a class="btn btn--primary" href="https://zalo.me/0942109929" target="_blank" rel="noopener" style="justify-content:center;height:46px">
         💬 Nhắn tin qua Zalo (0942 109 929)
       </a>
-      <a class="btn btn--secondary" href="https://www.instagram.com/zynxx_ori/" target="_blank" rel="noopener" style="justify-content:center;height:46px">
-        📸 Nhắn qua Instagram @zynxx_ori ↗
-      </a>
       <button class="btn btn--secondary" type="button" id="cb-copy-btn" style="justify-content:center;height:46px">
         📋 Sao chép cấu hình phím này
       </button>
@@ -488,7 +485,7 @@
   <div class="wrap">
     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:40px;margin-bottom:48px">
       <div>
-        <p style="font-size:20px;font-weight:700;margin:0 0 12px">MoneyKeyboard</p>
+        <p style="font-size:20px;font-weight:700;margin:0 0 12px">Keyboard</p>
         <p class="muted" style="font-size:14px;line-height:1.6">Góc nhỏ đam mê bàn phím cơ custom, switch, keycap và phụ kiện mod phím chính hãng. Chất riêng trên từng phím bấm.</p>
       </div>
       <div>
@@ -502,16 +499,15 @@
       <div>
         <p style="font-size:15px;font-weight:600;margin:0 0 12px">Thông tin liên hệ</p>
         <p class="muted" style="font-size:14px;line-height:1.8">
-          📍 158/65 Phạm Văn Chiêu, Gò Vấp, HCM<br>
+          📍 Lê Cao Lãng, Thạnh Phú HCM<br>
           📞 Hotline / Zalo: <a href="tel:0942109929" style="color:inherit;font-weight:600">0942 109 929</a><br>
           🎵 TikTok: <a href="https://www.tiktok.com/@_strongxxx" target="_blank" rel="noopener" class="link">@_strongxxx</a><br>
-          📸 Instagram: <a href="https://www.instagram.com/zynxx_ori/" target="_blank" rel="noopener" class="link">@zynxx_ori</a><br>
           ⏰ Giờ hoạt động: 09:00 – 20:00 hàng ngày
         </p>
       </div>
     </div>
     <div style="border-top:1px solid rgb(0 0 0 / .07);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-      <p class="muted" style="font-size:14px;margin:0">© 2026 MoneyKeyboard. Bản quyền thuộc về MoneyKeyboard.</p>
+      <p class="muted" style="font-size:14px;margin:0">© 2026 Keyboard. Bản quyền thuộc về Keyboard.</p>
       <p class="muted" style="font-size:14px;margin:0"><a class="link" href="admin.html">Trang quản trị (Demo)</a></p>
     </div>
   </div>
@@ -697,7 +693,7 @@
     const total = cfgSelection.kit.price + cfgSelection.switch.price + cfgSelection.mod.price + cfgSelection.keycap.price;
     document.getElementById('cfg-total-display').textContent = vnd(total);
 
-    const zaloMsg = `Chào shop MoneyKeyboard, mình đã phối cấu hình Custom Build này trên web:%0A- Kit: ${encodeURIComponent(cfgSelection.kit.name)} (${vnd(cfgSelection.kit.price)})%0A- Switch: ${encodeURIComponent(cfgSelection.switch.name)} (${vnd(cfgSelection.switch.price)})%0A- Gói Mod: ${encodeURIComponent(cfgSelection.mod.name)} (${vnd(cfgSelection.mod.price)})%0A- Keycap: ${encodeURIComponent(cfgSelection.keycap.name)} (${vnd(cfgSelection.keycap.price)})%0A👉 Tổng dự kiến: ${vnd(total)}%0ACho mình chốt cấu hình này nhé!`;
+    const zaloMsg = `Chào shop Keyboard, mình đã phối cấu hình Custom Build này trên web:%0A- Kit: ${encodeURIComponent(cfgSelection.kit.name)} (${vnd(cfgSelection.kit.price)})%0A- Switch: ${encodeURIComponent(cfgSelection.switch.name)} (${vnd(cfgSelection.switch.price)})%0A- Gói Mod: ${encodeURIComponent(cfgSelection.mod.name)} (${vnd(cfgSelection.mod.price)})%0A- Keycap: ${encodeURIComponent(cfgSelection.keycap.name)} (${vnd(cfgSelection.keycap.price)})%0A👉 Tổng dự kiến: ${vnd(total)}%0ACho mình chốt cấu hình này nhé!`;
     document.getElementById('btn-send-cfg-zalo').href = `https://zalo.me/0942109929?text=${zaloMsg}`;
   }
 
@@ -715,7 +711,7 @@
 
   document.getElementById('btn-copy-cfg')?.addEventListener('click', () => {
     const total = cfgSelection.kit.price + cfgSelection.switch.price + cfgSelection.mod.price + cfgSelection.keycap.price;
-    const plainText = `CẤU HÌNH CUSTOM BUILD PHÍM CƠ TẠI MONEYKEYBOARD:\n1. Kit: ${cfgSelection.kit.name} - ${vnd(cfgSelection.kit.price)}\n2. Switch: ${cfgSelection.switch.name} - ${vnd(cfgSelection.switch.price)}\n3. Gói Mod: ${cfgSelection.mod.name} - ${vnd(cfgSelection.mod.price)}\n4. Keycap: ${cfgSelection.keycap.name} - ${vnd(cfgSelection.keycap.price)}\n👉 TỔNG CHI PHÍ: ${vnd(total)}\n(Hotline / Zalo: 0942 109 929)`;
+    const plainText = `CẤU HÌNH CUSTOM BUILD PHÍM CƠ TẠI KEYBOARD:\n1. Kit: ${cfgSelection.kit.name} - ${vnd(cfgSelection.kit.price)}\n2. Switch: ${cfgSelection.switch.name} - ${vnd(cfgSelection.switch.price)}\n3. Gói Mod: ${cfgSelection.mod.name} - ${vnd(cfgSelection.mod.price)}\n4. Keycap: ${cfgSelection.keycap.name} - ${vnd(cfgSelection.keycap.price)}\n👉 TỔNG CHI PHÍ: ${vnd(total)}\n(Hotline / Zalo: 0942 109 929)`;
     navigator.clipboard.writeText(plainText).then(() => {
       toast('Đã copy bảng cấu hình! Bạn có thể dán vào tin nhắn Zalo gửi shop.');
     });

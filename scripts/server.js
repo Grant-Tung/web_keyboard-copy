@@ -27,7 +27,7 @@ const MIME_TYPES = {
   '.m4a': 'audio/mp4'
 };
 
-const ROOT = path.resolve(__dirname);
+const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_PORT = 3000;
 
 function startServer(port) {
@@ -77,7 +77,7 @@ function startServer(port) {
 
   server.listen(port, () => {
     console.log(`\n======================================================`);
-    console.log(`🚀 MoneyKeyboard Demo Server đang chạy tại:`);
+    console.log(`🚀 Keyboard Demo Server đang chạy tại:`);
     console.log(`👉 http://localhost:${port}/demo/`);
     console.log(`👉 http://localhost:${port}/`);
     console.log(`======================================================\n`);
