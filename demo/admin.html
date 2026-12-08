@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quản trị đơn hàng & Kho hàng | Keyboard</title>
+<title>Quản lý Kho & Sản phẩm | Keyboard</title>
 <link rel="icon" href="data:,">
 
 <meta name="robots" content="noindex">
@@ -24,11 +24,10 @@
   <div class="wrap">
     <strong>Keyboard Admin</strong>
     <nav>
-      <a href="#section-orders" aria-current="page">Đơn hàng</a>
-      <a href="#section-inventory">Kho hàng & Sản phẩm</a>
+      <a href="#section-inventory" aria-current="page">Kho hàng & Sản phẩm</a>
       <a href="san-pham.html" target="_blank">Xem catalog shop</a>
     </nav>
-    <button class="btn btn--secondary btn--sm" type="button" id="reset" style="margin-left:auto">Khôi phục demo</button>
+    <button class="btn btn--secondary btn--sm" type="button" id="reset" style="margin-left:auto">Xóa toàn bộ kho</button>
     <a class="link" href="index.html">Về trang chủ</a>
   </div>
 </header>
@@ -36,41 +35,23 @@
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:12px">
       <div>
-        <h1 style="margin:0 0 6px">Bảng điều khiển & Quản trị</h1>
-        <p class="muted" style="margin:0">Quản lý đơn hàng, điều phối vận chuyển, thêm bớt và kiểm soát tồn kho sản phẩm.</p>
+        <h1 style="margin:0 0 6px">Quản lý Kho & Sản phẩm</h1>
+        <p class="muted" style="margin:0">Thêm mới, chỉnh sửa, xóa sản phẩm và kiểm soát tồn kho.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a href="#section-orders" class="btn btn--secondary btn--sm">⬇ Xem danh sách đơn</a>
         <a href="#section-inventory" class="btn btn--primary btn--sm">📦 Quản lý kho hàng</a>
       </div>
     </div>
 
     <!-- KPIs Ribbon -->
     <div class="kpis">
-      <div class="kpi"><span>Chờ cọc</span><b id="k-pending">0</b></div>
-      <div class="kpi"><span>Đang giao</span><b id="k-ship">0</b></div>
-      <div class="kpi"><span>Doanh thu tháng này</span><b id="k-rev">0 ₫</b></div>
       <div class="kpi kpi--warn" id="kpi-lowstock" style="cursor:pointer" role="button" tabindex="0" aria-pressed="false" title="Nhấn để chỉ hiện các màu/SKU còn dưới 3 (nhấn lại để bỏ lọc)">
         <span>Sắp hết hàng (&lt; 3)</span>
         <b id="k-lowstock" style="color:#d70015">0 SKU</b>
       </div>
     </div>
 
-    <!-- Panel 1: Orders -->
-    <div class="panelbox" id="section-orders">
-      <div class="panelbox__head">
-        <h2>Danh sách đơn</h2>
-        <div class="tabs" id="tabs"></div>
-      </div>
-      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
-        <table class="orders">
-          <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>SĐT</th><th>Sản phẩm</th><th>Tổng</th><th>Trạng thái</th><th>Đặt lúc</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Panel 2: Inventory & Product Management -->
+    <!-- Panel: Inventory & Product Management -->
     <div class="panelbox stock-panel" id="section-inventory">
       <div class="panelbox__head stock-head">
         <div>
@@ -142,27 +123,7 @@
   </div>
 </main>
 
-<!-- Modal 1: Chi tiết đơn hàng & In phiếu bưu tá -->
-<dialog class="modal" id="modal">
-  <div class="modal__in">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <h2 id="m-code" style="margin:0"></h2>
-      <button type="button" class="btn btn--secondary btn--sm" data-close-dialog aria-label="Đóng">✕</button>
-    </div>
-    <span id="m-status"></span>
-    <div class="copybox" id="m-info"></div>
-    <div id="m-items" class="muted" style="margin-bottom:20px"></div>
-    <div class="modal__actions">
-      <button class="btn btn--secondary" type="button" id="m-copy">📋 Copy nhanh</button>
-      <button class="btn btn--secondary" type="button" id="m-print">🖨️ In phiếu gửi hàng</button>
-      <button class="btn btn--primary" type="button" id="m-next"></button>
-      <button class="btn btn--secondary" type="button" id="m-cancel">Hủy đơn</button>
-      <button class="btn btn--secondary" type="button" data-close-dialog style="margin-left:auto">Đóng</button>
-    </div>
-  </div>
-</dialog>
-
-<!-- Modal 2: Thêm & Chỉnh sửa sản phẩm (Có Upload File Ảnh & Âm Thanh Trực Tiếp Từ Máy) -->
+<!-- Modal: Thêm & Chỉnh sửa sản phẩm (Có Upload File Ảnh & Âm Thanh Trực Tiếp Từ Máy) -->
 <dialog class="modal modal--lg" id="modal-product">
   <div class="modal__in">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
@@ -332,150 +293,9 @@
 </dialog>
 
 <script type="module">
-  import { orders, vnd, toast, getLiveCatalog, saveCatalog, PRODUCT, playSwitch, adjustStock, firstImg, orderDeposit, SUB_FILTERS, addCustomSub, slugify, seedColors, colorTotal } from './app.js';
+  import { vnd, toast, getLiveCatalog, saveCatalog, PRODUCT, playSwitch, firstImg, SUB_FILTERS, addCustomSub, slugify, seedColors, colorTotal } from './app.js';
   const $ = (s) => document.querySelector(s);
-  const H = 3600e3;
-  const STATUS = {
-    pending: ['Chờ cọc', 'st--pending', 'Xác nhận đã cọc', 'paid'],
-    paid: ['Đã cọc', 'st--paid', 'Chuyển sang đóng gói', 'packing'],
-    packing: ['Đang đóng gói', 'st--packing', 'Đã giao cho ĐVVC', 'shipping'],
-    shipping: ['Đang giao', 'st--shipping', 'Hoàn tất', 'done'],
-    done: ['Hoàn tất', 'st--done'],
-    cancel: ['Đã hủy', 'st--cancel'],
-  };
-  const SEED_CID = { 'Xanh nhạt': 'blue', 'Đen': 'black', 'Trắng ngà': 'white' };
-  const it = (v, sw) => [{ id: 'aula-f75', colorId: SEED_CID[v], title: 'AULA F75', variant: `Màu ${v} · ${sw}`, qty: 1, price: 1290000 }];
-  if (!localStorage.getItem('kb-seeded')) { // demo data
-    const now = Date.now();
-    orders.save([
-      { code: 'DH4821', name: 'Nguyễn Minh Anh', phone: '0912345678', address: '12 Lê Lợi, Phường Bến Thành, TP. Hồ Chí Minh', items: it('Xanh nhạt', 'LEOBOG Graywood V3'), total: 1290000, status: 'pending', at: now - 2 * H },
-      { code: 'DH4790', name: 'Trần Quốc Bảo', phone: '0987654321', address: '45 Trần Phú, Phường Hải Châu, Đà Nẵng', items: it('Đen', 'Tactile Brown'), total: 1290000, status: 'pending', at: now - 30 * H, notes: 'Gọi trước khi giao' },
-      { code: 'DH4755', name: 'Lê Thu Hà', phone: '0356789012', address: '8 Kim Mã, Phường Giảng Võ, Hà Nội', items: it('Trắng ngà', 'LEOBOG Reaper'), total: 1340000, status: 'paid', at: now - 50 * H },
-      { code: 'DH4702', name: 'Phạm Gia Huy', phone: '0778899001', address: '102 Nguyễn Văn Cừ, Phường Ninh Kiều, Cần Thơ', items: it('Xanh nhạt', 'LEOBOG Reaper'), total: 1340000, status: 'shipping', at: now - 80 * H },
-      { code: 'DH4650', name: 'Võ Ngọc Lan', phone: '0901122334', address: '3 Hùng Vương, Phường Thuận Hóa, Huế', items: it('Đen', 'LEOBOG Graywood V3'), total: 1290000, status: 'done', at: now - 120 * H },
-      ...orders.get(),
-    ]);
-    localStorage.setItem('kb-seeded', '1');
-  }
-
-  // --- ORDERS MANAGEMENT ---
-  let filter = 'pending';
-  const fmt = (t) => new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
-  function renderOrders() {
-    const list = orders.get();
-    const count = (s) => list.filter((o) => o.status === s).length;
-    $('#k-pending').textContent = count('pending');
-    $('#k-ship').textContent = count('shipping');
-    // revenue counts orders the customer has committed to (deposit paid or later), not unpaid or cancelled ones
-    $('#k-rev').textContent = vnd(list.filter((o) => !['pending', 'cancel'].includes(o.status)).reduce((s, o) => s + o.total, 0));
-    $('#tabs').innerHTML = [['pending', 'Chờ cọc'], ['paid', 'Đã cọc'], ['packing', 'Đóng gói'], ['shipping', 'Đang giao'], ['done', 'Hoàn tất'], ['all', 'Tất cả']]
-      .map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${k === filter}">${l}${k === 'all' ? '' : ' (' + count(k) + ')'}</button>`).join('');
-    const rows = list.filter((o) => filter === 'all' || o.status === filter);
-    $('#rows').innerHTML = rows.length ? rows.map((o) => {
-      const late = o.status === 'pending' && Date.now() - o.at > 24 * H;
-      const [label, cls] = STATUS[o.status];
-      return `<tr data-code="${o.code}" class="${late ? 'is-late' : ''}" tabindex="0"><td><b>${o.code}</b></td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td><td>${o.items.map((i) => lineLabel(i, true)).join('<br>')}</td><td style="font-weight:600">${vnd(o.total)}</td><td><span class="st ${cls}">${label}</span>${late ? '<span class="late">Quá 24 giờ chưa cọc</span>' : ''}</td><td>${fmt(o.at)}</td></tr>`;
-    }).join('') : '<tr><td colspan="7" class="muted">Không có đơn nào.</td></tr>';
-  }
   const esc = (s = '') => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  // "AULA F75 · ● Xanh nhạt · Graywood V3": colour from colorId, or from key "productId:colorId:switchId" on older orders
-  function lineLabel(i, html) {
-    const cid = i.colorId || String(i.key || '').split(':')[1];
-    const c = cid && inventory.find(r => r.id === i.id)?.colors?.find(x => x.id === cid);
-    const rest = c ? String(i.variant || '').replace(/^(Màu|Vỏ) [^·]*·?\s*/, '') : i.variant || '';
-    if (!html) return [i.title, c && `Màu ${c.name}`, rest].filter(Boolean).join(' · ');
-    return [esc(i.title), c && `<span class="stock-color-chip"><i style="background:${esc(c.hex)}"></i>${esc(c.name)}</span>`, esc(rest)].filter(Boolean).join(' · ');
-  }
-
-  let cur;
-  function openOrder(code) {
-    cur = orders.get().find((o) => o.code === code);
-    const [label, cls, next] = STATUS[cur.status];
-    $('#m-code').textContent = cur.code;
-    $('#m-status').className = 'st ' + cls; $('#m-status').textContent = label;
-    $('#m-info').textContent = `${cur.name}\n${cur.phone}\n${cur.address}${cur.notes ? '\nGhi chú: ' + cur.notes : ''}`;
-    $('#m-items').textContent = cur.items.map((i) => `${lineLabel(i)} × ${i.qty}`).join(', ') + ` · Cọc ${vnd(orderDeposit(cur))} · Thu COD ${vnd(Math.max(0, cur.total - orderDeposit(cur)))}`;
-    $('#m-next').hidden = !next; $('#m-next').textContent = next || '';
-    $('#m-cancel').hidden = ['done', 'cancel'].includes(cur.status);
-    $('#modal').showModal();
-  }
-  function setStatus(s) {
-    if (s === 'cancel' && cur.status !== 'cancel') { // give the stock back, then reload the table adjustStock rewrote
-      adjustStock(cur.items, +1);
-      inventory = initInventory();
-      renderInventory();
-    }
-    orders.save(orders.get().map((o) => (o.code === cur.code ? { ...o, status: s } : o)));
-    $('#modal').close(); renderOrders(); toast(`${cur.code}: ${STATUS[s][0]}`);
-  }
-
-  // --- PRINT SHIPPING SLIP (In phiếu gửi hàng chuẩn bưu tá) ---
-  function printShippingSlip(o) {
-    const deposit = orderDeposit(o);
-    const cod = Math.max(0, o.total - deposit);
-    const itemsText = o.items.map(i => `<li>${esc(lineLabel(i))} × ${i.qty} — ${vnd(i.price * i.qty)}</li>`).join('');
-    const printHtml = `
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Phiếu Giao Hàng - ${o.code}</title>
-<style>
-  @page { size: A6; margin: 6mm; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; padding: 12px; color: #111; font-size: 13px; line-height: 1.4; }
-  .header { display: flex; justify-content: space-between; border-bottom: 2px dashed #000; padding-bottom: 8px; margin-bottom: 10px; }
-  .logo { font-size: 16px; font-weight: 800; }
-  .code { font-size: 17px; font-weight: 900; text-align: right; }
-  .barcode { font-family: monospace; font-size: 18px; letter-spacing: 3px; font-weight: bold; margin-top: 4px; }
-  .section { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #ddd; }
-  .section strong { display: block; margin-bottom: 2px; text-transform: uppercase; font-size: 11px; color: #555; }
-  .cod-box { background: #000; color: #fff; padding: 10px; border-radius: 6px; text-align: center; margin: 12px 0; }
-  .cod-box b { font-size: 22px; }
-  .footer { font-size: 11px; text-align: center; color: #555; margin-top: 14px; border-top: 1px dashed #aaa; padding-top: 6px; }
-  ul { margin: 4px 0; padding-left: 18px; }
-</style>
-</head>
-<body>
-  <div class="header">
-    <div>
-      <div class="logo">KEYBOARD</div>
-      <small>Hotline: 0942 109 929 · Lê Cao Lãng, Thạnh Phú HCM</small>
-    </div>
-    <div>
-      <div class="code">${o.code}</div>
-      <div class="barcode">|||| ||| ||||||| ||</div>
-    </div>
-  </div>
-  <div class="section">
-    <strong>Người nhận:</strong>
-    <div style="font-size:15px;font-weight:700">${esc(o.name)} - ${esc(o.phone)}</div>
-    <div>${esc(o.address)}</div>
-    ${o.notes ? `<div style="margin-top:4px;color:#d70015"><b>Ghi chú:</b> ${esc(o.notes)}</div>` : ''}
-  </div>
-  <div class="section">
-    <strong>Hàng hóa trong kiện:</strong>
-    <ul>${itemsText}</ul>
-  </div>
-  <div class="cod-box">
-    TIỀN THU NGƯỜI NHẬN (COD):<br>
-    <b>${vnd(cod)}</b>
-    <div style="font-size:11px;font-weight:normal">(Đã cọc trước: ${vnd(deposit)})</div>
-  </div>
-  <div class="footer">
-    ⚠️ <b>LƯU Ý BƯU TÁ:</b> Cho khách kiểm tra hàng trước khi nhận.<br>
-    Hàng điện tử & mod phím dễ vỡ - Xin nhẹ tay!
-  </div>
-  <script>
-    window.onload = () => { window.print(); };
-  <\/script>
-</body>
-</html>
-    `;
-    const w = window.open('', '_blank', 'width=460,height=680');
-    if (!w) return toast('Trình duyệt đang chặn cửa sổ in. Hãy cho phép popup cho trang này.');
-    w.document.write(printHtml);
-    w.document.close();
-  }
 
   // --- INVENTORY & PRODUCT MANAGEMENT ---
   function initInventory() {
@@ -1198,31 +1018,13 @@
   };
 
   // --- EVENT LISTENERS ---
-  // Orders tabs & click
-  document.addEventListener('click', (e) => {
-    const f = e.target.closest('[data-f]');
-    if (f) {
-      filter = f.dataset.f;
-      renderOrders();
-    }
-    const r = e.target.closest('tr[data-code]');
-    if (r) openOrder(r.dataset.code);
-  });
   document.addEventListener('keydown', (e) => {
-    const r = e.target.closest?.('tr[data-code]');
-    if (r && e.key === 'Enter') openOrder(r.dataset.code);
     const kpi = e.target.closest?.('#kpi-lowstock');
     if (kpi && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       kpi.click();
     }
   });
-
-  // Modal actions
-  $('#m-copy').onclick = () => navigator.clipboard.writeText($('#m-info').textContent).then(() => toast('Đã copy, dán sang GHN/GHTK'));
-  $('#m-print').onclick = () => cur && printShippingSlip(cur);
-  $('#m-next').onclick = () => setStatus(STATUS[cur.status][3]);
-  $('#m-cancel').onclick = () => confirm(`Hủy đơn ${cur.code}? Kho sẽ được cộng lại.`) && setStatus('cancel');
 
   // Toggle Hide Zero Stock
   $('#btn-toggle-zero').onclick = () => {
@@ -1315,17 +1117,16 @@
     }
   });
 
-  // Reset demo data
+  // Clear inventory data
   $('#reset').onclick = () => {
-    if (!confirm('Khôi phục toàn bộ đơn hàng, catalog và tồn kho demo về mặc định?')) return;
-    ['kb-orders', 'kb-cart', 'kb-seeded', 'kb-inventory', 'kb-catalog'].forEach((k) => localStorage.removeItem(k));
+    if (!confirm('Xóa toàn bộ sản phẩm và tồn kho hiện có?')) return;
+    ['kb-inventory', 'kb-catalog'].forEach((k) => localStorage.removeItem(k));
     location.reload();
   };
 
   // dialogs close via the shared handler in app.js (data-close-dialog and backdrop click)
 
   // Initial renders
-  renderOrders();
   updateSortIndicators();
   renderInventory();
 </script>
