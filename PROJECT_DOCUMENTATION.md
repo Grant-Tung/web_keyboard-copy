@@ -1,17 +1,18 @@
-# MONEYKEYBOARD - TÀI LIỆU TOÀN DIỆN VỀ KIẾN TRÚC & HƯỚNG DẪN PHÁT TRIỂN DỰ ÁN
+# KEYBOARD - TÀI LIỆU TOÀN DIỆN VỀ KIẾN TRÚC & HƯỚNG DẪN PHÁT TRIỂN DỰ ÁN
 > **Dành cho Lập trình viên & AI tiếp quản phát triển, bảo trì và mở rộng mã nguồn**  
-> *Phiên bản tài liệu: 2.0 (Cập nhật toàn diện kiến trúc, phân loại con & mobile responsive)*  
-> *Thương hiệu chính thức: **MoneyKeyboard***  
-> *Địa chỉ showroom: 158/65 Phạm Văn Chiêu, Phường 9, Gò Vấp, TP. Hồ Chí Minh*  
+> **AI tiếp quản dự án hãy đọc [AGENTS.md](AGENTS.md) trước** để nắm trạng thái mới nhất, AI Rules và Design Guidelines.  
+> *Phiên bản tài liệu: 2.1 (Cập nhật thương hiệu Keyboard, Vercel Static Site, Admin Kho & Sản phẩm, Multi-image)*  
+> *Thương hiệu chính thức: **Keyboard***  
+> *Địa chỉ showroom: Lê Cao Lãng, Thạnh Phú HCM*  
 > *Hotline / Zalo hỗ trợ: 0942 109 929 (https://zalo.me/0942109929)*  
-> *Kênh truyền thông: TikTok [@_strongxxx](https://www.tiktok.com/@_strongxxx) | Instagram [@zynxx_ori](https://www.instagram.com/zynxx_ori/)*
+> *Kênh truyền thông: TikTok [@_strongxxx](https://www.tiktok.com/@_strongxxx)*
 
 ---
 
 ## 1. TỔNG QUAN DỰ ÁN (PROJECT OVERVIEW)
 
 ### 1.1. Giới thiệu
-**MoneyKeyboard** là nền tảng Web thương mại điện tử chuyên biệt dành cho thị trường **Bàn phím cơ chính hãng, Switch, Keycap, Phụ kiện Mod phím chuyên nghiệp và Dịch vụ Custom Build theo yêu cầu**.
+**Keyboard** là nền tảng Web thương mại điện tử chuyên biệt dành cho thị trường **Bàn phím cơ chính hãng, Switch, Keycap, Phụ kiện Mod phím chuyên nghiệp và Dịch vụ Custom Build theo yêu cầu**.
 
 ### 1.2. Nguồn cảm hứng & Phong cách thiết kế (Design Benchmark)
 * **Cấu trúc chức năng:** Lấy cảm hứng từ chuẩn UI/UX của các website phím cơ hàng đầu như `kietmodphimdao.com` (Kiệt Mod Phím Dạo - Mechkey Studio) với Mega Menu 5 cột, hệ thống dãy kéo ngang carousel 5 danh mục, và bộ phát âm thanh Sound Test trực quan.
@@ -35,22 +36,22 @@
 * Trình duyệt web hiện đại hỗ trợ ES Modules và Web Audio API (Chrome, Edge, Safari, Firefox).
 
 ### 2.2. Khởi động Local Server
-Mở terminal tại thư mục gốc dự án (`d:\web_keyboard`):
+Mở terminal tại thư mục gốc dự án:
 ```bash
 npm run dev
 # hoặc
-node server.js
+node scripts/server.js
 ```
-> *Lưu ý về server:* File `server.js` tự động phát hiện cổng bận. Nếu cổng `3000` đang được dùng, server sẽ tự nhảy sang `3001`, `3002`,... và in link truy cập rõ ràng ra console.
+> *Lưu ý về server & Vercel:* File `scripts/server.js` tự động phát hiện cổng bận (`3000 → 3001...`). **Không đưa `server.js` ra thư mục gốc**, vì Vercel sẽ nhận nhầm là Node.js Serverless Function và gây lỗi 404. File `vercel.json` ở root cấu hình deploy dạng Static Site.
 
 ### 2.3. Sơ đồ các trang chính
-* **Trang chủ (`demo/index.html`):** Mega Menu 5 cột, Video Footage Reels, 5 dãy sản phẩm kéo ngang (Bàn phím cơ, Switch, Keycap, Phụ kiện, Custom Build).
+* **Trang chủ (`demo/index.html`):** Mega Menu 5 cột, 5 dãy sản phẩm kéo ngang (Bàn phím cơ, Switch, Keycap, Phụ kiện, Custom Build — đã bỏ Footage Reels).
 * **Trang Danh mục sản phẩm (`demo/san-pham.html`):** Bộ lọc 2 tầng (Faceted Filter Hub), lọc theo hãng, thanh sắp xếp giá/tên, phân loại theo URL (`?cat=...&sub=...`).
 * **Trang Custom Build (`demo/custom-build.html`):** Danh sách tác phẩm build hoàn thiện, bảng báo giá tạm tính (Configurator 4 bước), nút copy cấu hình gửi shop qua Zalo.
 * **Trang Thương hiệu (`demo/thuong-hieu.html`):** Tổng hợp sản phẩm theo từng hãng danh tiếng (Aula, Madlions, MonsGeek, Leobog, Akko, Xinmeng, Weikav, GravaStar, Titan Elite).
 * **Trang Chi tiết sản phẩm (`demo/product.html`):** Chọn màu sắc, chọn switch, nghe thử âm gõ switch, chọn số lượng, thêm vào giỏ hàng.
 * **Trang Thanh toán (`demo/checkout.html`):** Form đặt hàng, áp dụng mã giảm giá (`CHAOBANMOI`, `FREESHIP`), tự tính tiền cọc 100k, tạo mã đơn `KH-XXXXXX` và hiển thị mã QR thanh toán.
-* **Trang Quản trị Admin (`demo/admin.html`):** Quản lý kho hàng, quản lý đơn hàng, đổi trạng thái đơn, thêm/sửa/xóa sản phẩm với **bộ chọn phân loại con động** và upload trực tiếp file ảnh / âm thanh từ máy tính.
+* **Trang Quản trị Admin (`demo/admin.html`):** Chỉ giữ **Quản lý Kho & Sản phẩm** (đã bỏ Quản lý đơn hàng & điều phối vận chuyển), hỗ trợ thêm/sửa/xóa sản phẩm với bộ chọn phân loại con động, quản lý tồn kho theo màu, upload **tối đa 5 ảnh/sản phẩm** và upload file âm thanh từ máy tính.
 * **Các trang thông tin:** `demo/gioi-thieu.html`, `demo/hdsd.html`, `demo/bao-hanh.html`, `demo/lien-he.html`.
 
 ---
@@ -58,11 +59,15 @@ node server.js
 ## 3. CẤU TRÚC THƯ MỤC & FILE TRỌNG YẾU
 
 ```
-d:\web_keyboard\
-├── package.json               # Scripts khởi chạy ("dev": "node server.js")
-├── server.js                  # Local Static Web Server Node.js thuần (port fallback tự động)
-├── index.html                 # Redirect root về demo/
-├── PROJECT_DOCUMENTATION.md   # Tài liệu kiến trúc toàn diện (File này)
+d:\web_keyboard-copy\
+├── AGENTS.md                  # Nguồn sự thật cho AI: trạng thái dự án, AI Rules & Design Guidelines
+├── vercel.json                # Cấu hình Static Site cho Vercel (framework: null, outputDirectory: ".")
+├── package.json               # Scripts khởi chạy ("dev": "node scripts/server.js")
+├── scripts/
+│   ├── server.js              # Local Static Web Server Node.js thuần (port fallback tự động)
+│   └── cms-sync.mjs           # Script đồng bộ catalog từ CMS
+├── index.html                 # Trang chọn gói website (/demo/ và /landing/)
+├── PROJECT_DOCUMENTATION.md   # Tài liệu kiến trúc chi tiết (File này)
 └── demo\
     ├── assets\                # Thư viện dùng chung (system.css, motion, stills)
     │   ├── system.css         # CSS token hệ thống (Lưu ý: đã được override các lỗi 100vh)
@@ -83,7 +88,7 @@ d:\web_keyboard\
     ├── thuong-hieu.html       # Trang Thương hiệu
     ├── product.html           # Trang chi tiết sản phẩm
     ├── checkout.html          # Trang đặt hàng & thanh toán
-    ├── admin.html             # Trang quản trị kho & đơn hàng
+    ├── admin.html             # Trang Quản lý Kho & Sản phẩm (upload tối đa 5 ảnh/SP)
     ├── gioi-thieu.html        # Trang Giới thiệu
     ├── hdsd.html              # Hướng dẫn sử dụng
     ├── bao-hanh.html          # Chính sách bảo hành
@@ -254,7 +259,7 @@ Hệ thống hoạt động offline-first hoàn chỉnh thông qua `localStorage
 ### 5.3. Tồn kho theo từng màu
 * **Admin – form Thêm/Sửa (`#modal-product`):** khu vực "Mẫu mã / Màu sắc" với nút **+ Thêm màu / mẫu**; mỗi dòng gồm ô chọn màu (hex), tên màu, tồn kho riêng và nút ✕ xóa. Có màu thì ô `#p-stock` khóa lại và hiển thị tổng (tự cộng). Không có màu thì dùng một số tồn chung như cũ. Màu giữ `id` khi đổi tên, nên ảnh và tồn kho gắn theo màu không bị mất.
 * **Admin – bảng kho (mỗi màu là một SKU):** `renderInventory()` trải mỗi màu thành một dòng `tr.stock-sku` riêng: ảnh màu (lấy từ `colors[].imgs[0]` của catalog, không có thì ô màu hex), tên `AULA F75 — Xanh nhạt`, SKU `aula-f75-blue` (= `productId-colorId`, chỉ tính khi render, không lưu), tồn kho, huy hiệu cảnh báo và nút +/− riêng. Các dòng cùng sản phẩm nằm dưới dòng tiêu đề `tr.stock-group` (tổng tồn, `⚠️ Hết k/n màu`, nút Sửa/Xóa). Sản phẩm không có màu và Custom Build vẫn là một dòng. Tìm kiếm khớp từng từ trên tên + hãng + id + tên màu + SKU (gõ `f75 xanh` ra đúng một màu). "Ẩn tồn = 0" và KPI "Sắp hết hàng (< 3)" (bấm để bật/tắt lọc, `aria-pressed`) lọc theo từng SKU; KPI và bộ đếm đếm theo SKU. Hàm `setStock(item, colorId, fn)` cập nhật một màu rồi tính lại tổng.
-* **Admin – đơn hàng:** mỗi dòng sản phẩm hiện chấm màu + tên màu (`lineLabel(i)`, đọc `colorId` hoặc phần màu trong `key` của đơn cũ, tra tên/hex trong `kb-inventory`); dùng chung cho bảng đơn, popup chi tiết và phiếu in giao hàng.
+* **Admin – quản lý kho:** phần Quản lý đơn hàng & điều phối vận chuyển đã được gỡ khỏi `demo/admin.html`, chỉ giữ lại bảng Kho & Sản phẩm để chủ shop tự thêm/sửa/xóa sản phẩm (hỗ trợ upload tối đa 5 ảnh/sản phẩm).
 * **`getLiveCatalog()`:** dòng kho có `colors` thì thay danh sách màu của sản phẩm (giữ `imgs` theo `id`), gắn `stock` cho từng màu; `inStock = có ít nhất một màu còn hàng`.
 * **`product.html`:** mở trang ở màu còn hàng đầu tiên (hoặc `?color=`). Bấm màu hiển thị `Còn N sản phẩm` hoặc `Màu này tạm hết hàng`; màu hết bị gạch chéo và nút **Thêm vào giỏ** (cả thanh mua dính) bị khóa. Số lượng tối đa = min(5, tồn màu đó). Item giỏ lưu `id` + `colorId`.
 * **`checkout.html`:** trước khi tạo đơn, cộng dồn số lượng theo `sản phẩm + màu` (các dòng cùng màu khác switch dùng chung tồn) và so với `itemStock()`; thiếu hàng thì hiện lỗi đỏ, không tạo đơn. Đơn lưu `colorId` cho từng item.
@@ -297,7 +302,7 @@ Khi tiếp quản dự án, **tuyệt đối không để xảy ra các lỗi sa
   ```
 
 ### 6.2. Mega menu & trang chủ
-* Trang chủ giữ bố cục Footage Reels + 5 dãy carousel (bản "Trang chủ v2" ở Phase 2 đã được bỏ theo yêu cầu, dùng lại phần thân của nhánh `main`).
+* Trang chủ (`demo/index.html`) hiển thị trực tiếp 5 dãy carousel sản phẩm (đã bỏ phần Footage Reels theo yêu cầu).
 * **Mega menu:** `initMegaMenu()` tự ẩn link danh mục con / hãng không có sản phẩm nào trong catalog (link chết) và tự hiện lại khi admin thêm sản phẩm. Cột danh mục không còn giới hạn chiều cao (trước đây cột Keycap bị cắt). Dropdown Thương hiệu có CSS cho thẻ sản phẩm mẫu (trước đây ảnh hiện full size). Sửa markup menu ở `index.html` rồi chép khối `<nav class="main-menu">` sang 8 trang còn lại (script kiểm tra ở mục 8).
 * Mọi trang có `<link rel="icon" href="data:,">` để không còn lỗi 404 `favicon.ico` trên console.
 
@@ -405,10 +410,10 @@ pages.forEach(p => console.log(p, getNav(p) === base ? '100% IDENTICAL' : 'MISMA
 5. **Đóng modal đúng chuẩn:** Luôn dùng `data-close-dialog` cho nút đóng modal, không dùng inline `onclick="$('#modal').close()"`.
 
 ---
-*Tài liệu được cập nhật toàn diện để lưu giữ trọn vẹn bối cảnh kỹ thuật cho các kỹ sư và AI tiếp tục phát triển MoneyKeyboard.*
+*Tài liệu được cập nhật toàn diện để lưu giữ trọn vẹn bối cảnh kỹ thuật cho các kỹ sư và AI tiếp tục phát triển Keyboard.*
 
 ---
 
 ## CMS (cms.weeblab.net)
 
-Sản phẩm được quản lý trên CMS (site **MoneyKeyboard**). `npm run cms:sync` kéo sản phẩm Published về `landing/cms-catalog.js` và `demo/cms-catalog.js`; GitHub Action `CMS sync` tự chạy mỗi giờ. File rỗng thì `app.js` dùng danh sách gốc. Chi tiết: [docs/cms-tong-quan.md](docs/cms-tong-quan.md), [docs/cms-huong-dan.md](docs/cms-huong-dan.md).
+Sản phẩm có thể đồng bộ từ CMS (hiện `landing/cms-catalog.js`, `demo/cms-catalog.js` và `BUILTIN_CATALOG` đã được để rỗng `[]` để chủ shop tự thêm). `npm run cms:sync` kéo sản phẩm Published về `landing/cms-catalog.js` và `demo/cms-catalog.js`; GitHub Action `CMS sync` tự chạy mỗi giờ. Chi tiết: [docs/cms-tong-quan.md](docs/cms-tong-quan.md), [docs/cms-huong-dan.md](docs/cms-huong-dan.md).
