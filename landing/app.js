@@ -176,7 +176,7 @@ export const vnd = (n) => (Number(n) || 0).toLocaleString('vi-VN') + 'đ';
 // Giá trên thẻ sản phẩm: màu khác giá nhau thì hiện "Từ <giá thấp nhất>".
 export function priceLabel(p) {
   const prices = (p.colors || []).map((c) => c.price).filter((n) => n > 0);
-  if (!prices.length) return vnd(p.price);
+  if (!prices.length) return Number(p.price) > 0 ? vnd(p.price) : 'Liên hệ';
   const min = Math.min(...prices);
   return Math.max(...prices) > min ? `Từ ${vnd(min)}` : vnd(min);
 }
