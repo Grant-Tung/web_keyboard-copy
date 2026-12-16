@@ -570,18 +570,18 @@
         return `
           <article class="kmpd-pcard">
             <span class="kmpd-badge-stock">${stockBadge(p)}</span>
-            <a class="kmpd-pcard__img" href="product.html?id=${p.id}">
-              <img src="${src}" alt="${esc(p.name)}" loading="lazy">
+            <a class="kmpd-pcard__img" href="product.html?id=${encodeURIComponent(p.id)}">
+              <img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">
             </a>
             <span class="kmpd-pcard__brand">${esc(p.brand)}</span>
             <h3 class="kmpd-pcard__name">
-              <a href="product.html?id=${p.id}">${esc(p.name)}</a>
+              <a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a>
             </h3>
             <p class="kmpd-pcard__line">${esc(p.line)}</p>
             
             <div class="kmpd-pcard__footer">
               <span class="kmpd-pcard__price">${priceLabel(p)}</span>
-              <a class="kmpd-pcard__link" href="product.html?id=${p.id}">
+              <a class="kmpd-pcard__link" href="product.html?id=${encodeURIComponent(p.id)}">
                 XEM SẢN PHẨM ↗
               </a>
             </div>

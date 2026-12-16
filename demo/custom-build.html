@@ -420,7 +420,7 @@
         <article class="kmpd-pcard" style="width:100%">
           <span class="kmpd-badge-custom">${p.badge || 'TÁC PHẨM ĐÃ BÀN GIAO'}</span>
           <div class="kmpd-pcard__img">
-            <img src="${src}" alt="${p.name}" loading="lazy">
+            <img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">
           </div>
           <span class="kmpd-pcard__brand">${p.brand}</span>
           <h3 class="kmpd-pcard__name">${p.name}</h3>
@@ -431,7 +431,7 @@
               <span class="kmpd-pcard__price-ref">Chi phí hoàn thiện tham khảo:</span>
               <span class="kmpd-pcard__price">${priceLabel(p)}</span>
             </div>
-            <button class="kmpd-pcard__btn-build" type="button" data-cb-id="${p.id}">
+            <button class="kmpd-pcard__btn-build" type="button" data-cb-id="${esc(p.id)}">
               Nhắn tin đặt build 💬
             </button>
           </div>

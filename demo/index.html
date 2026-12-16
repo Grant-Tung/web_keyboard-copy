@@ -464,13 +464,13 @@
       ` : '';
 
       return `
-        <article class="kmpd-pcard" data-prod-id="${p.id}" data-cat="${p.category}" data-sub="${p.subCategory}">
+        <article class="kmpd-pcard" data-prod-id="${esc(p.id)}" data-cat="${esc(p.category)}" data-sub="${esc(p.subCategory)}">
           <span class="kmpd-badge-custom">${p.badge || 'TÁC PHẨM ĐÃ BÀN GIAO'}</span>
-          <div class="kmpd-pcard__img" data-cb-id="${p.id}" style="cursor:pointer" title="Bấm để xem chi tiết tác phẩm">
-            <img src="${src}" alt="${esc(p.name)}" loading="lazy">
+          <div class="kmpd-pcard__img" data-cb-id="${esc(p.id)}" style="cursor:pointer" title="Bấm để xem chi tiết tác phẩm">
+            <img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">
           </div>
           <span class="kmpd-pcard__brand">${esc(p.brand)}</span>
-          <h3 class="kmpd-pcard__name" data-cb-id="${p.id}" style="cursor:pointer" title="Bấm để xem chi tiết tác phẩm">
+          <h3 class="kmpd-pcard__name" data-cb-id="${esc(p.id)}" style="cursor:pointer" title="Bấm để xem chi tiết tác phẩm">
             <a href="javascript:void(0)">${esc(p.name)}</a>
           </h3>
           <p class="kmpd-pcard__line">${esc(p.line)}</p>
@@ -480,7 +480,7 @@
               <span class="kmpd-pcard__price-ref">Chi phí tham khảo:</span>
               <span class="kmpd-pcard__price">${priceLabel(p)}</span>
             </div>
-            <button class="kmpd-pcard__btn-build" type="button" data-cb-id="${p.id}">
+            <button class="kmpd-pcard__btn-build" type="button" data-cb-id="${esc(p.id)}">
               Nhắn tin đặt build 💬
             </button>
           </div>
@@ -490,19 +490,19 @@
 
     // Standard Stock Card (Ảnh 2 của user)
     return `
-      <article class="kmpd-pcard" data-prod-id="${p.id}" data-cat="${p.category}" data-sub="${p.subCategory}">
+      <article class="kmpd-pcard" data-prod-id="${esc(p.id)}" data-cat="${esc(p.category)}" data-sub="${esc(p.subCategory)}">
         <span class="kmpd-badge-stock">${stockBadge(p)}</span>
-        <a class="kmpd-pcard__img" href="product.html?id=${p.id}">
-          <img src="${src}" alt="${esc(p.name)}" loading="lazy">
+        <a class="kmpd-pcard__img" href="product.html?id=${encodeURIComponent(p.id)}">
+          <img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">
         </a>
         <span class="kmpd-pcard__brand">${esc(p.brand)}</span>
         <h3 class="kmpd-pcard__name">
-          <a href="product.html?id=${p.id}">${esc(p.name)}</a>
+          <a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a>
         </h3>
         <p class="kmpd-pcard__line">${esc(p.line)}</p>
         <div class="kmpd-pcard__footer">
           <span class="kmpd-pcard__price">${priceLabel(p)}</span>
-          <a class="kmpd-pcard__link" href="product.html?id=${p.id}">
+          <a class="kmpd-pcard__link" href="product.html?id=${encodeURIComponent(p.id)}">
             XEM SẢN PHẨM ↗
           </a>
         </div>
