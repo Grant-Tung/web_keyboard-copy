@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Danh Sách Sản Phẩm - Keyboard</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="Danh mục đầy đủ bàn phím cơ, switch, keycap và phụ kiện mod phím chính hãng. Phân loại theo layout, profile, hãng và nghe thử âm thanh gõ thực tế.">
+<meta name="description" content="Danh mục đầy đủ bàn phím cơ, switch, keycap và phụ kiện mod phím chính hãng. Phân loại theo layout, profile, hãng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=vietnamese" rel="stylesheet">
@@ -131,7 +131,7 @@
       </div>
     </div>
 
-    <!-- Cụm hành động: Tra cứu đơn, Tài khoản và Giỏ hàng -->
+    <!-- Cụm hành động: liên hệ Zalo -->
     <div class="nav__actions">
       <a class="btn btn--primary" href="https://zalo.me/0942109929" target="_blank" rel="noopener" style="height:40px;padding:0 18px">Chat Zalo</a>
     </div>
@@ -420,12 +420,12 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module">
   import {
-    bindSoundButtons,
     CAT_TABS,
     SUB_FILTERS,
     CATALOG,
     BRANDS,
     vnd,
+    priceLabel,
     firstImg,
     toast,
     esc,
@@ -472,7 +472,7 @@
 
       if (activeSub !== 'all' && subObj) {
         titleEl.textContent = `${catName} – ${subObj.name}`;
-        subEl.textContent = `Danh sách ${subObj.name} sẵn hàng tại Keyboard. Nghe thử âm thanh gõ thực tế.`;
+        subEl.textContent = `Danh sách ${subObj.name} sẵn hàng tại Keyboard. Nhắn Zalo để được tư vấn.`;
         bcSubSep.style.display = 'inline';
         bcSubText.style.display = 'inline';
         bcSubText.textContent = subObj.name;
@@ -559,11 +559,8 @@
       noProds.style.display = 'none';
       grid.innerHTML = list.map(p => {
         const src = firstImg(p);
-        const soundId = p.soundId || (p.category === 'ban-phim-co' || p.category === 'switch' ? 'graywood' : null);
-        const hasSound = Boolean(p.audioData || soundId);
-        const soundAttr = `${p.audioData ? `data-sound-file="${p.audioData}" ` : ''}data-sound="${soundId || 'graywood'}"`;
         return `
-          <article class="kmpd-pcard" data-sound-host>
+          <article class="kmpd-pcard">
             <span class="kmpd-badge-stock">${stockBadge(p)}</span>
             <a class="kmpd-pcard__img" href="product.html?id=${p.id}">
               <img src="${src}" alt="${esc(p.name)}" loading="lazy">
@@ -573,13 +570,9 @@
               <a href="product.html?id=${p.id}">${esc(p.name)}</a>
             </h3>
             <p class="kmpd-pcard__line">${esc(p.line)}</p>
-            ${hasSound ? `
-              <button class="kmpd-sound-btn" type="button" ${soundAttr}>
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>
-                <span>${p.audioData ? 'Nghe âm thực tế 🎵' : 'Nghe tiếng gõ 🎵'}</span>
-              </button>` : ''}
+            
             <div class="kmpd-pcard__footer">
-              <span class="kmpd-pcard__price">${vnd(p.price)}</span>
+              <span class="kmpd-pcard__price">${priceLabel(p)}</span>
               <a class="kmpd-pcard__link" href="product.html?id=${p.id}">
                 XEM SẢN PHẨM ↗
               </a>
@@ -589,7 +582,6 @@
       }).join('');
     }
 
-    bindSoundButtons();
   }
 
   // Filter events

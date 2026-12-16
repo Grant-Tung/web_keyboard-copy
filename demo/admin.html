@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quản lý Kho & Sản phẩm | Keyboard</title>
+<title>Quản trị sản phẩm | Keyboard</title>
 <link rel="icon" href="data:,">
-
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,10 +12,15 @@
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="app.css">
 <style>
-  .stock-actions-cell { display: flex; gap: 6px; justify-content: center; align-items: center; }
-  .btn-mini-action { border: 1px solid rgb(0 0 0 / .12); background: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all .15s; }
-  .btn-mini-action:hover { border-color: var(--p-action); color: var(--p-action); background: var(--p-surface); }
-  .btn-mini-action--del:hover { border-color: #d70015; color: #d70015; background: #fff5f5; }
+  .stock-actions-cell { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .color-row { grid-template-columns: 44px minmax(0, 1fr) 140px 96px 40px; }
+  @media (max-width: 640px) { .color-row { grid-template-columns: 40px minmax(0, 1fr) 40px; } .color-row .c-price, .color-row .c-stock { grid-column: span 1; } }
+  .login-box { max-width: 420px; margin: 8vh auto 0; background: #fff; border-radius: 20px; padding: 32px; box-shadow: 0 8px 32px rgb(0 0 0 / .06); }
+  .admin-error { margin: 16px 0 0; padding: 12px 14px; border-radius: 12px; background: #fff1f0; color: #b3261e; font-size: 14px; line-height: 1.55; }
+  .img-thumb { position: relative; width: 96px; }
+  .img-thumb img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid rgb(0 0 0 / .08); display: block; }
+  .img-thumb button { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgb(0 0 0 / .65); color: #fff; cursor: pointer; }
+  .img-thumb span { display: block; text-align: center; font-size: 11px; font-weight: 700; color: var(--p-action); margin-top: 4px; }
 </style>
 </head>
 <body class="admin">
@@ -24,123 +28,137 @@
   <div class="wrap">
     <strong>Keyboard Admin</strong>
     <nav>
-      <a href="#section-inventory" aria-current="page">Kho hàng & Sản phẩm</a>
-      <a href="san-pham.html" target="_blank">Xem catalog shop</a>
+      <a href="index.html" target="_blank" rel="noopener">Xem trang khách</a>
+      <a href="san-pham.html" target="_blank" rel="noopener">Xem catalog</a>
     </nav>
-    <button class="btn btn--secondary btn--sm" type="button" id="reset" style="margin-left:auto">Xóa toàn bộ kho</button>
-    <a class="link" href="index.html">Về trang chủ</a>
+    <span id="admin-email" class="muted" style="margin-left:auto;font-size:13px"></span>
+    <button class="btn btn--secondary btn--sm" type="button" id="btn-logout" hidden>Đăng xuất</button>
   </div>
 </header>
+
 <main>
   <div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:12px">
-      <div>
-        <h1 style="margin:0 0 6px">Quản lý Kho & Sản phẩm</h1>
-        <p class="muted" style="margin:0">Thêm mới, chỉnh sửa, xóa sản phẩm và kiểm soát tồn kho.</p>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a href="#section-inventory" class="btn btn--primary btn--sm">📦 Quản lý kho hàng</a>
-      </div>
-    </div>
+    <!-- Đăng nhập admin (Supabase Auth, không có đăng ký) -->
+    <section id="login-view" class="login-box" hidden>
+      <h1 style="font-size:26px;margin:0 0 8px">Đăng nhập quản trị</h1>
+      <p class="muted" style="margin:0 0 24px;font-size:14px;line-height:1.55">
+        Chỉ tài khoản admin đã được cấp quyền mới vào được. Khách xem sản phẩm không cần tài khoản.
+      </p>
+      <form id="form-login">
+        <div class="fl">
+          <input type="email" id="login-email" placeholder=" " autocomplete="username" required>
+          <label for="login-email">Email admin</label>
+        </div>
+        <div class="fl">
+          <input type="password" id="login-password" placeholder=" " autocomplete="current-password" required>
+          <label for="login-password">Mật khẩu</label>
+        </div>
+        <button class="btn btn--primary" type="submit" id="btn-login" style="width:100%;height:48px;justify-content:center">Đăng nhập</button>
+        <p class="admin-error" id="login-error" hidden></p>
+      </form>
+    </section>
 
-    <!-- KPIs Ribbon -->
-    <div class="kpis">
-      <div class="kpi kpi--warn" id="kpi-lowstock" style="cursor:pointer" role="button" tabindex="0" aria-pressed="false" title="Nhấn để chỉ hiện các màu/SKU còn dưới 3 (nhấn lại để bỏ lọc)">
-        <span>Sắp hết hàng (&lt; 3)</span>
-        <b id="k-lowstock" style="color:#d70015">0 SKU</b>
-      </div>
-    </div>
-
-    <!-- Panel: Inventory & Product Management -->
-    <div class="panelbox stock-panel" id="section-inventory">
-      <div class="panelbox__head stock-head">
+    <!-- Quản lý sản phẩm -->
+    <section id="admin-view" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:12px">
         <div>
-          <h2 style="display:flex;align-items:center;gap:10px;margin:0">
-            📦 Quản lý Kho & Sản phẩm
-            <span class="stock-count-badge" id="stock-count-summary">0 sản phẩm</span>
-          </h2>
-          <p class="muted" style="margin:4px 0 0;font-size:13px">
-            Thêm mới, sửa, xóa sản phẩm và quản lý số lượng tồn. Sản phẩm tồn &lt; 3 được cảnh báo đỏ.
-          </p>
+          <h1 style="margin:0 0 6px">Quản lý sản phẩm</h1>
+          <p class="muted" style="margin:0">Dữ liệu lưu trên Supabase — sửa xong khách thấy ngay. Mỗi phân loại riêng đăng thành một sản phẩm riêng.</p>
         </div>
+        <button type="button" class="btn btn--primary" id="btn-add-product" style="height:44px">+ Thêm sản phẩm mới</button>
+      </div>
 
-        <div class="stock-toolbar">
-          <!-- Button Add Product -->
-          <button type="button" class="btn btn--primary btn--sm" id="btn-add-product" style="display:inline-flex;align-items:center;gap:6px;height:38px">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-            Thêm sản phẩm mới
-          </button>
+      <p class="admin-error" id="setup-error" hidden></p>
 
-          <!-- Quick search -->
-          <div class="stock-search-wrap">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" id="stock-search" placeholder="Tìm tên sp, hãng..." aria-label="Tìm kiếm trong kho">
+      <div class="kpis">
+        <div class="kpi"><span>Tổng sản phẩm</span><b id="k-total">0</b></div>
+        <div class="kpi"><span>Đang hiển thị</span><b id="k-published">0</b></div>
+        <div class="kpi kpi--warn" id="kpi-lowstock" role="button" tabindex="0" aria-pressed="false" title="Nhấn để chỉ hiện màu/sản phẩm còn dưới 3" style="cursor:pointer">
+          <span>Sắp hết hàng (&lt; 3)</span><b id="k-lowstock">0 SKU</b>
+        </div>
+        <div class="kpi"><span>Tổng tồn kho</span><b id="k-stock">0</b></div>
+      </div>
+
+      <div class="panelbox stock-panel">
+        <div class="panelbox__head stock-head">
+          <div>
+            <h2 style="display:flex;align-items:center;gap:10px;margin:0">
+              Kho hàng &amp; Sản phẩm
+              <span class="stock-count-badge" id="stock-count-summary">0 sản phẩm</span>
+            </h2>
+            <p class="muted" style="margin:4px 0 0;font-size:13px">Màu là tag có giá + tồn kho riêng; ảnh dùng chung cho sản phẩm.</p>
           </div>
-
-          <!-- Button Hide Zero Stock -->
-          <button type="button" class="btn-stock-toggle" id="btn-toggle-zero" data-active="false" title="Nhấn để ẩn hoặc hiện các sản phẩm có số lượng tồn = 0">
-            <span id="btn-toggle-zero-icon">👁️</span>
-            <span id="btn-toggle-zero-text">Ẩn tồn = 0</span>
-            <span class="zero-count-pill" id="zero-count-pill">0</span>
-          </button>
-
-          <!-- Sort Select -->
-          <div class="stock-sort-wrap">
-            <label for="stock-sort-select" class="muted" style="font-size:13px;font-weight:500">Sắp xếp:</label>
-            <select id="stock-sort-select" class="stock-select">
-              <option value="stock-asc">⚠️ Tồn kho: Thấp → Cao (Ưu tiên cảnh báo)</option>
-              <option value="stock-desc">📦 Tồn kho: Cao → Thấp</option>
-              <option value="name-asc">🔤 Tên sản phẩm: A → Z</option>
-              <option value="name-desc">🔤 Tên sản phẩm: Z → A</option>
-              <option value="price-desc">💰 Giá bán: Cao → Thấp</option>
-              <option value="price-asc">💰 Giá bán: Thấp → Cao</option>
-            </select>
+          <div class="stock-toolbar">
+            <div class="stock-search-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="stock-search" placeholder="Tìm tên sp, hãng..." aria-label="Tìm kiếm trong kho">
+            </div>
+            <button type="button" class="btn-stock-toggle" id="btn-toggle-zero" data-active="false">
+              <span id="btn-toggle-zero-text">Ẩn tồn = 0</span>
+            </button>
+            <div class="stock-sort-wrap">
+              <label for="stock-sort-select" class="muted" style="font-size:13px;font-weight:500">Sắp xếp:</label>
+              <select id="stock-sort-select" class="stock-select">
+                <option value="sort-asc">Thứ tự hiển thị</option>
+                <option value="stock-asc">Tồn kho: Thấp → Cao</option>
+                <option value="stock-desc">Tồn kho: Cao → Thấp</option>
+                <option value="name-asc">Tên: A → Z</option>
+                <option value="price-desc">Giá: Cao → Thấp</option>
+                <option value="price-asc">Giá: Thấp → Cao</option>
+              </select>
+            </div>
           </div>
         </div>
+        <div style="overflow-x:auto">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th style="width:52px">Ảnh</th>
+                <th>Tên sản phẩm</th>
+                <th>Phân loại / Hãng</th>
+                <th style="text-align:right">Giá bán</th>
+                <th style="text-align:center">Tồn kho</th>
+                <th style="text-align:center">Hiển thị</th>
+                <th style="text-align:center;width:170px">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="stock-rows"></tbody>
+          </table>
+        </div>
+        <div id="stock-empty" style="display:none;padding:40px;text-align:center;color:var(--p-muted)">
+          Chưa có sản phẩm nào khớp bộ lọc. Bấm “Thêm sản phẩm mới” để đăng sản phẩm đầu tiên.
+        </div>
       </div>
-
-      <div style="overflow-x:auto">
-        <table class="stock-table">
-          <thead>
-            <tr>
-              <th style="width:52px">Ảnh</th>
-              <th class="th-sortable" data-sort="name" title="Nhấn để sắp xếp theo tên">Tên sản phẩm <span class="sort-indicator" id="si-name"></span></th>
-              <th>Phân loại / Hãng</th>
-              <th class="th-sortable" data-sort="price" style="text-align:right" title="Nhấn để sắp xếp theo giá">Giá bán <span class="sort-indicator" id="si-price"></span></th>
-              <th class="th-sortable" data-sort="stock" style="text-align:center" title="Nhấn để sắp xếp theo số lượng tồn">Tồn kho <span class="sort-indicator" id="si-stock">▲</span></th>
-              <th style="text-align:center">Trạng thái cảnh báo</th>
-              <th style="text-align:center;width:130px">Chỉnh số lượng</th>
-              <th style="text-align:center;width:140px">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody id="stock-rows"></tbody>
-        </table>
-      </div>
-      <div id="stock-empty" style="display:none;padding:40px;text-align:center;color:var(--p-muted)">
-        Không tìm thấy sản phẩm nào trong kho khớp với điều kiện lọc.
-      </div>
-    </div>
+    </section>
   </div>
 </main>
 
-<!-- Modal: Thêm & Chỉnh sửa sản phẩm (Có Upload File Ảnh & Âm Thanh Trực Tiếp Từ Máy) -->
+<!-- Thêm / sửa sản phẩm -->
 <dialog class="modal modal--lg" id="modal-product">
   <div class="modal__in">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
       <h2 id="mp-title" style="margin:0;font-size:22px">Thêm sản phẩm mới</h2>
       <button type="button" class="btn btn--secondary btn--sm" data-close-dialog aria-label="Đóng">✕ Đóng</button>
     </div>
-
-    <form id="form-product" class="admin-product-form" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <form id="form-product" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
       <input type="hidden" id="p-id">
-
-      <!-- Tên sản phẩm -->
       <div class="fl" style="grid-column:1 / -1;margin-bottom:0">
         <input type="text" id="p-name" placeholder=" " required>
         <label for="p-name">Tên sản phẩm *</label>
       </div>
-
-      <!-- Danh mục chính -->
+      <div class="fl" style="margin-bottom:0">
+        <input type="text" id="p-slug" placeholder=" " pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Chữ thường không dấu, nối bằng dấu -">
+        <label for="p-slug">Slug (link sản phẩm, để trống tự tạo)</label>
+      </div>
+      <div class="fl" style="margin-bottom:0">
+        <input type="text" id="p-brand" placeholder=" " list="brand-list">
+        <label for="p-brand">Thương hiệu</label>
+        <datalist id="brand-list">
+          <option value="Aula"><option value="Leobog"><option value="Madlions"><option value="Akko">
+          <option value="MonsGeek"><option value="Xinmeng"><option value="Weikav"><option value="Titan Elite">
+          <option value="Lingbao"><option value="GravaStar"><option value="Keyboard">
+        </datalist>
+      </div>
       <div class="fl" style="margin-bottom:0">
         <select id="p-category" required>
           <option value="ban-phim-co">Bàn phím cơ</option>
@@ -152,137 +170,82 @@
         </select>
         <label for="p-category">Danh mục chính *</label>
       </div>
-
-      <!-- Phân loại chi tiết (Layout / Loại switch / Profile...) -->
-      <div class="fl" id="p-subcat-wrap" style="margin-bottom:0">
-        <select id="p-subcategory" required>
-          <!-- Tự động cập nhật theo danh mục chính -->
-        </select>
-        <label for="p-subcategory" id="p-subcat-label">Phân loại chi tiết (Layout / Loại switch) *</label>
+      <div class="fl" style="margin-bottom:0">
+        <select id="p-subcategory"></select>
+        <label for="p-subcategory">Phân loại chi tiết (để lọc)</label>
       </div>
-
-      <!-- Hiện khi chọn "Nhập phân loại mới..." -->
       <div class="fl" id="p-subcat-new-wrap" style="grid-column:1 / -1;margin-bottom:0" hidden>
         <input type="text" id="p-subcat-new" placeholder=" " maxlength="40" autocomplete="off">
-        <label for="p-subcat-new">Tên phân loại mới (VD: Layout 80%, Switch Dual-Stage, Profile KDA) *</label>
+        <label for="p-subcat-new">Tên phân loại mới (VD: Layout 80%) *</label>
       </div>
-
-      <!-- Thương hiệu -->
       <div class="fl" style="margin-bottom:0">
-        <input type="text" id="p-brand" placeholder=" " list="brand-list" required>
-        <label for="p-brand">Thương hiệu *</label>
-        <datalist id="brand-list">
-          <option value="Aula">
-          <option value="Leobog">
-          <option value="Madlions">
-          <option value="Akko">
-          <option value="MonsGeek">
-          <option value="Xinmeng">
-          <option value="Weikav">
-          <option value="Titan Elite">
-          <option value="Lingbao">
-          <option value="GravaStar">
-          <option value="Keyboard">
-        </datalist>
+        <input type="number" id="p-price" placeholder=" " min="0" step="1000" required>
+        <label for="p-price">Giá bán chung (VNĐ) *</label>
       </div>
-
-      <!-- Giá bán -->
       <div class="fl" style="margin-bottom:0">
-        <input type="number" id="p-price" placeholder=" " min="1000" step="1000" required>
-        <label for="p-price">Giá bán (VNĐ) *</label>
+        <input type="number" id="p-stock" placeholder=" " min="0" value="0" required>
+        <label for="p-stock" id="p-stock-label">Tồn kho *</label>
       </div>
-
-      <!-- Tồn kho ban đầu -->
       <div class="fl" style="margin-bottom:0">
-        <input type="number" id="p-stock" placeholder=" " min="0" value="10" required>
-        <label for="p-stock" id="p-stock-label">Tồn kho ban đầu (&lt; 3 sẽ báo đỏ) *</label>
+        <input type="text" id="p-badge" placeholder=" " maxlength="40">
+        <label for="p-badge">Nhãn nhỏ (VD: SẴN HÀNG, Layout 75%)</label>
+      </div>
+      <div class="fl" style="margin-bottom:0">
+        <input type="number" id="p-sort" placeholder=" " step="1" value="0">
+        <label for="p-sort">Thứ tự hiển thị (nhỏ đứng trước)</label>
       </div>
 
-      <!-- Mẫu mã / Màu sắc: mỗi màu một tồn kho riêng, tổng tồn = cộng các màu -->
       <div class="color-variants" style="grid-column:1 / -1">
         <div class="color-variants__head">
-          <strong style="font-size:14px">🎨 Mẫu mã / Màu sắc (tồn kho riêng từng màu)</strong>
-          <button type="button" class="btn btn--secondary btn--sm" id="btn-add-color">+ Thêm màu / mẫu</button>
+          <strong style="font-size:14px">Tag màu (giá + tồn kho riêng từng màu)</strong>
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-add-color">+ Thêm màu</button>
         </div>
-        <p class="muted" style="font-size:12px;margin:6px 0 10px">Không thêm màu nào thì sản phẩm dùng một số tồn kho chung ở ô trên. Đã thêm màu thì tồn kho = tổng các màu.</p>
+        <p class="muted" style="font-size:12px;margin:6px 0 10px">
+          Khách chọn màu thì giá đổi theo màu; ảnh không đổi theo màu. Không thêm màu nào thì dùng giá + tồn kho chung ở trên.
+          Đã thêm màu thì tồn kho sản phẩm = tổng các màu.
+        </p>
         <div id="p-colors"></div>
         <div id="p-colors-total" class="color-variants__total" hidden></div>
       </div>
 
-      <!-- KHỐI 1: UPLOAD FILE ẢNH TỪ MÁY TÍNH (TỐI ĐA 5 ẢNH) -->
       <div style="grid-column:1 / -1;background:var(--p-surface);padding:16px;border-radius:16px;border:1.5px dashed rgb(0 0 0 / .16)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
-          <strong style="font-size:14px">🖼️ Hình ảnh sản phẩm (<span id="p-img-count">0/5</span>)</strong>
-          <span class="muted" style="font-size:12px">Chọn nhiều ảnh .png, .jpg, .webp (tối đa 5 ảnh, ảnh đầu là ảnh đại diện)</span>
+          <strong style="font-size:14px">Hình ảnh sản phẩm (<span id="p-img-count">0/5</span>)</strong>
+          <span class="muted" style="font-size:12px">Tối đa 5 ảnh, ảnh đầu là ảnh chính. Ảnh tự nén trước khi upload.</span>
         </div>
         <div id="p-img-list" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"></div>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-          <div style="flex:1;min-width:220px">
-            <input type="file" id="p-img-file" accept="image/*" multiple style="display:none">
-            <button type="button" class="btn btn--secondary btn--sm" id="btn-browse-img" style="height:40px;padding:0 16px;font-weight:600">
-              📁 Chọn ảnh từ máy tính (tối đa 5)
-            </button>
-            <span id="p-img-filename" class="muted" style="display:block;font-size:12px;margin-top:6px">Chưa chọn ảnh (sẽ dùng ảnh mặc định nếu để trống)</span>
-          </div>
-          <div style="min-width:200px">
-            <select id="p-img-preset" style="height:40px;font-size:12.5px;padding:0 10px;border-radius:10px;border:1px solid #ccc;background:#fff;width:100%">
-              <option value="">-- Hoặc thêm ảnh mẫu có sẵn --</option>
-              <option value="img/red-translucent.webp">Bàn phím HE Đỏ Trong Suốt (Madlions)</option>
-              <option value="img/black-knob-screen.webp">Bàn phím Đen Núm Màn Hình (Hi75C)</option>
-              <option value="img/cathedral-keycaps.webp">Keycap Nhà Thờ Đức Bà PBT</option>
-              <option value="img/akko-white-rgb.webp">Bàn phím Akko Trắng RGB</option>
-              <option value="img/aula-sc620.webp">Chuột AULA SC620 PAW3395</option>
-              <option value="assets/objects/product-render/specs/stills/keyboard-75-three-quarter-blue.webp">AULA F75 Xanh Nhạt</option>
-              <option value="assets/objects/product-render/specs/stills/keyboard-75-three-quarter-black.webp">AULA F75 Đen Tuyển</option>
-              <option value="assets/objects/product-render/specs/stills/keyboard-75-three-quarter-white.webp">AULA F75 Trắng Ngà</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- KHỐI 2: UPLOAD FILE ÂM THANH GÕ TỪ MÁY TÍNH -->
-      <div style="grid-column:1 / -1;background:var(--p-surface);padding:16px;border-radius:16px;border:1.5px dashed rgb(0 0 0 / .16)">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <strong style="font-size:14px">🎵 Âm thanh gõ thử Sound Test (Upload file từ máy tính)</strong>
-          <span class="muted" style="font-size:12px">Hỗ trợ file .mp3, .wav, .m4a, .ogg</span>
-        </div>
-        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-          <input type="file" id="p-audio-file" accept="audio/*,.mp3,.wav,.ogg,.m4a" style="display:none">
-          <button type="button" class="btn btn--secondary btn--sm" id="btn-browse-audio" style="height:40px;padding:0 16px;font-weight:600">
-            🎙️ Chọn file âm thanh (.mp3, .wav) từ máy
+          <input type="file" id="p-img-file" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-browse-img" style="height:40px;padding:0 16px;font-weight:600">
+            Chọn ảnh từ máy (tối đa 5)
           </button>
-          <span id="p-audio-filename" class="muted" style="font-size:12px;flex:1;min-width:180px">Chưa chọn file âm thanh riêng</span>
-          
-          <div style="min-width:200px">
-            <select id="p-sound" style="height:40px;font-size:12.5px;padding:0 10px;border-radius:10px;border:1px solid #ccc;background:#fff;width:100%">
-              <option value="">Hoặc chọn âm switch mẫu:</option>
-              <option value="graywood">LEOBOG Graywood V3 (Thock trầm)</option>
-              <option value="reaper">LEOBOG Reaper Axis (Clack giòn)</option>
-              <option value="tactile">Tactile Holy Panda (Khấc nảy)</option>
-              <option value="silent">Outemu Silent Peach V3 (Siêu êm)</option>
-              <option value="clicky">Kailh Box White (Clicky)</option>
-              <option value="magnetic-he">Hall Effect Magnetic (Rapid Trigger)</option>
-            </select>
-          </div>
+          <span id="p-img-filename" class="muted" style="font-size:12px">Chưa chọn ảnh</span>
         </div>
-
-        <!-- Audio preview player -->
-        <div id="p-audio-preview-wrap" style="margin-top:12px;display:none;align-items:center;gap:12px;background:#fff;padding:10px 14px;border-radius:12px;border:1px solid rgb(0 0 0 / .08)">
-          <span style="font-size:13px;font-weight:600">Nghe lại file:</span>
-          <audio id="p-audio-player" controls style="height:36px;flex:1"></audio>
-          <button type="button" class="btn btn--secondary btn--sm" id="btn-remove-audio" style="height:36px;color:#d70015;border-color:#fca5a5">Xóa file</button>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <input type="url" id="p-img-url" placeholder="Hoặc dán link ảnh https://..." style="flex:1;min-width:220px;height:40px;padding:0 12px;border-radius:10px;border:1px solid rgb(0 0 0 / .16);font:14px var(--font-text)">
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-add-img-url" style="height:40px">Thêm link ảnh</button>
         </div>
-        <input type="hidden" id="p-audio-data" value="">
       </div>
 
-      <!-- Mô tả tóm tắt -->
       <div class="fl" style="grid-column:1 / -1;margin-bottom:0">
         <textarea id="p-line" placeholder=" " style="height:76px"></textarea>
-        <label for="p-line">Mô tả đặc điểm nổi bật</label>
+        <label for="p-line">Mô tả ngắn (dưới tên sản phẩm)</label>
       </div>
-
-      <div style="grid-column:1 / -1;display:flex;gap:10px;margin-top:10px">
-        <button type="submit" class="btn btn--primary" style="flex:1;height:46px">Lưu sản phẩm</button>
+      <div class="fl" style="grid-column:1 / -1;margin-bottom:0">
+        <textarea id="p-description" placeholder=" " style="height:120px"></textarea>
+        <label for="p-description">Mô tả chi tiết</label>
+      </div>
+      <div class="fl" style="grid-column:1 / -1;margin-bottom:0">
+        <textarea id="p-specs" placeholder=" " style="height:96px"></textarea>
+        <label for="p-specs">Thông số (mỗi dòng: Tên: Giá trị)</label>
+      </div>
+      <label style="grid-column:1 / -1;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px">
+        <input type="checkbox" id="p-published" checked style="width:20px;height:20px">
+        Hiển thị trên trang khách (bỏ tick = ẩn / bản nháp)
+      </label>
+      <p class="admin-error" id="form-error" style="grid-column:1 / -1;margin:0" hidden></p>
+      <div style="grid-column:1 / -1;display:flex;gap:10px">
+        <button type="submit" class="btn btn--primary" id="btn-save" style="flex:1;height:46px">Lưu sản phẩm</button>
         <button type="button" class="btn btn--secondary" data-close-dialog style="height:46px">Hủy</button>
       </div>
     </form>
@@ -290,877 +253,413 @@
 </dialog>
 
 <script type="module">
-  import { vnd, toast, getLiveCatalog, saveCatalog, PRODUCT, playSwitch, firstImg, SUB_FILTERS, addCustomSub, slugify, seedColors, colorTotal } from './app.js';
+  import { vnd, priceLabel, toast, esc, slugify, SUB_FILTERS, addCustomSub, colorTotal } from './app.js';
+  import { rest, signIn, signOut, ensureSession, checkIsAdmin, uploadProductImage, deleteProductImage } from './supabase.js';
+
   const $ = (s) => document.querySelector(s);
-  const esc = (s = '') => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const MAX_IMGS = 5;
+  const NEW_SUB = '__new__';
+  let session = null;
+  let products = [];
+  let editing = null;        // product row đang sửa, null = thêm mới
+  let imageItems = [];       // {url} ảnh đã có/link | {file, url} ảnh chờ upload (url = objectURL preview)
+  let removedImageUrls = []; // ảnh cũ bị gỡ, xóa khỏi Storage sau khi lưu thành công
+  const filters = { q: '', hideZero: false, lowOnly: false, sort: 'sort-asc' };
 
-  // --- INVENTORY & PRODUCT MANAGEMENT ---
-  function initInventory() {
-    const raw = localStorage.getItem('kb-inventory');
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const liveCat = getLiveCatalog();
-          let migrated = false;
-          parsed.forEach(item => {
-            const cp = liveCat.find(p => p.id === item.id);
-            if (!item.subCategory && cp?.subCategory) item.subCategory = cp.subCategory;
-            // tables saved before per-colour stock: give each catalog colour its own count once
-            if (!Array.isArray(item.colors) && cp?.colors?.length && !item.isCustom) {
-              item.colors = seedColors(cp, item.stock);
-              item.stock = colorTotal(item.colors);
-              migrated = true;
-            }
-          });
-          if (migrated) localStorage.setItem('kb-inventory', JSON.stringify(parsed));
-          return parsed;
-        }
-      } catch (e) {}
-    }
+  const totalStock = (p) => p.product_colors?.length ? colorTotal(p.product_colors) : Number(p.stock) || 0;
+  const isSetupMissing = (err) => err?.status === 404 || /PGRST205|does not exist|schema cache/i.test(err?.message || '');
+  const setupHint = 'Chưa thấy bảng dữ liệu trên Supabase. Hãy chạy file supabase/setup.sql trong SQL Editor, tạo tài khoản admin trong Authentication > Users, rồi đăng nhập lại.';
 
-    const currentCatalog = getLiveCatalog();
-    const seed = currentCatalog.map((p, idx) => {
-      let initStock = 12;
-      if (p.id === 'titan-elite-t87' || p.id === 'sw-kailh-box-white') {
-        initStock = 0;
-      } else if (p.id === 'aula-f75') {
-        initStock = 1;
-      } else if (p.id === 'madlions-mad60-v2') {
-        initStock = 2;
-      } else if (p.id === 'kc-artisan-koi') {
-        initStock = 2;
-      } else if (p.id === 'aula-hero68-he') {
-        initStock = 4;
-      } else if (p.id === 'aula-s75-pro') {
-        initStock = 7;
-      } else if (p.category === 'custom-build') {
-        initStock = 999;
-      } else {
-        initStock = [5, 8, 10, 15, 20, 25][idx % 6];
-      }
-
-      const colors = p.category === 'custom-build' ? undefined : seedColors(p, initStock);
-      return {
-        id: p.id,
-        name: p.name,
-        brand: p.brand || 'Keyboard',
-        category: p.category,
-        subCategory: p.subCategory || '',
-        price: p.price,
-        img: firstImg(p),
-        isCustom: p.category === 'custom-build',
-        soundId: p.soundId || '',
-        line: p.line || '',
-        stock: colors ? colorTotal(colors) : initStock,
-        colors,
-        hidden: false
-      };
-    });
-    localStorage.setItem('kb-inventory', JSON.stringify(seed));
-    return seed;
+  /* ---------- Auth ---------- */
+  function showLogin(msg = '') {
+    $('#login-view').hidden = false;
+    $('#admin-view').hidden = true;
+    $('#btn-logout').hidden = true;
+    $('#admin-email').textContent = '';
+    const err = $('#login-error');
+    err.hidden = !msg;
+    err.textContent = msg;
   }
-
-  let inventory = initInventory();
-  let hideZeroStock = false;
-  let lowOnly = false;
-  let stockSort = 'stock-asc';
-  let stockSearchQuery = '';
-
-  const catNames = {
-    'ban-phim-co': 'Bàn phím cơ',
-    'switch': 'Switch',
-    'keycap': 'Keycap',
-    'phu-kien': 'Phụ kiện',
-    'hang-order': 'Hàng Order',
-    'custom-build': 'Custom Build'
-  };
-
-  const SUBCAT_LABELS = {
-    'ban-phim-co': 'Layout bàn phím *',
-    'switch': 'Phân loại switch (Linear, Tactile, Silent...) *',
-    'keycap': 'Profile keycap (Cherry, MOA, XOA...) *',
-    'phu-kien': 'Phân loại phụ kiện *',
-    'hang-order': 'Nhóm hàng order *',
-    'custom-build': 'Dạng custom build *'
-  };
-
-  function getSubName(cat, subId) {
-    if (!subId || subId === 'all') return '';
-    const list = SUB_FILTERS[cat] || [];
-    const item = list.find(s => s.id === subId);
-    return item ? item.name : subId;
-  }
-
-  // Change one colour's count (or the single count of a product without colours); the total is always the sum.
-  function setStock(item, colorId, fn) {
-    const c = colorId && item.colors?.find(x => x.id === colorId);
-    if (c) { c.stock = Math.max(0, fn(c.stock)); item.stock = colorTotal(item.colors); }
-    else item.stock = Math.max(0, fn(item.stock));
-    return c || null;
-  }
-
-  // the storefront reads this table for SẴN HÀNG / TẠM HẾT HÀNG (getLiveCatalog); throws if browser storage is full
-  function saveInventory() {
-    localStorage.setItem('kb-inventory', JSON.stringify(inventory));
-  }
-  function trySave(fn) {
-    try { fn(); return true; } catch (err) {
-      console.warn(err);
-      toast('Bộ nhớ trình duyệt đã đầy (ảnh/âm thanh quá lớn). Hãy dùng file nhỏ hơn hoặc xóa bớt sản phẩm có file upload.');
-      return false;
-    }
-  }
-
-  function updateSortIndicators() {
-    ['name', 'price', 'stock'].forEach(col => {
-      const ind = $(`#si-${col}`);
-      if (!ind) return;
-      if (stockSort.startsWith(col)) {
-        ind.textContent = stockSort.endsWith('asc') ? '▲' : '▼';
-        ind.style.color = 'var(--p-action)';
-      } else {
-        ind.textContent = '';
-      }
-    });
-    $('#stock-sort-select').value = stockSort;
-  }
-
-  function renderInventory() {
-    const imgOf = {}; // colour photo from the catalog, keyed "productId:colorId"
-    getLiveCatalog().forEach(p => p.colors?.forEach(c => { if (c.imgs?.[0]) imgOf[p.id + ':' + c.id] = c.imgs[0]; }));
-    const skus = inventory.filter(i => !i.hidden).flatMap(item => (!item.isCustom && item.colors?.length)
-      ? item.colors.map(c => ({ item, color: c, stock: c.stock, sku: `${item.id}-${c.id}` }))
-      : [{ item, color: null, stock: item.stock, sku: item.id }]);
-
-    const lowStockCount = skus.filter(s => !s.item.isCustom && s.stock < 3).length;
-    const zeroCount = skus.filter(s => !s.item.isCustom && s.stock === 0).length;
-
-    $('#k-lowstock').textContent = `${lowStockCount} SKU`;
-    $('#zero-count-pill').textContent = zeroCount;
-
-    let visibleSkus = skus;
-    if (hideZeroStock) {
-      visibleSkus = visibleSkus.filter(s => s.item.isCustom || s.stock > 0);
-    }
-    if (lowOnly) {
-      visibleSkus = visibleSkus.filter(s => !s.item.isCustom && s.stock < 3);
-    }
-    if (stockSearchQuery.trim()) {
-      // every typed word must appear somewhere in the SKU, so "f75 xanh" finds AULA F75 — Xanh nhạt
-      const words = stockSearchQuery.trim().toLowerCase().split(/\s+/);
-      visibleSkus = visibleSkus.filter(s => {
-        const hay = [s.item.name, s.item.brand, s.item.id, s.color?.name, s.sku].join(' ').toLowerCase();
-        return words.every(w => hay.includes(w));
-      });
-    }
-
-    const groupsMap = new Map();
-    for (const s of visibleSkus) {
-      if (!groupsMap.has(s.item.id)) {
-        groupsMap.set(s.item.id, { item: s.item, skus: [] });
-      }
-      groupsMap.get(s.item.id).skus.push(s);
-    }
-    const groups = Array.from(groupsMap.values());
-
-    groups.sort((a, b) => {
-      if (stockSort === 'stock-asc') {
-        if (a.item.isCustom !== b.item.isCustom) return a.item.isCustom ? 1 : -1;
-        const minA = Math.min(...a.skus.map(s => s.stock));
-        const minB = Math.min(...b.skus.map(s => s.stock));
-        return minA - minB;
-      }
-      if (stockSort === 'stock-desc') {
-        if (a.item.isCustom !== b.item.isCustom) return a.item.isCustom ? 1 : -1;
-        const maxA = Math.max(...a.skus.map(s => s.stock));
-        const maxB = Math.max(...b.skus.map(s => s.stock));
-        return maxB - maxA;
-      }
-      if (stockSort === 'price-asc') return a.item.price - b.item.price;
-      if (stockSort === 'price-desc') return b.item.price - a.item.price;
-      if (stockSort === 'name-asc') return a.item.name.localeCompare(b.item.name, 'vi');
-      if (stockSort === 'name-desc') return b.item.name.localeCompare(a.item.name, 'vi');
-      return 0;
-    });
-
-    $('#stock-count-summary').textContent = `${visibleSkus.length} / ${skus.length} SKU`;
-
-    const tbody = $('#stock-rows');
-    if (!groups.length) {
-      tbody.innerHTML = '';
-      $('#stock-empty').style.display = 'block';
+  async function enterAdmin(sess) {
+    session = sess;
+    let admin = false;
+    try {
+      admin = await checkIsAdmin(session);
+    } catch (err) {
+      await signOut();
+      showLogin(isSetupMissing(err) ? setupHint : `Không kiểm tra được quyền admin: ${err.message}`);
       return;
     }
-    $('#stock-empty').style.display = 'none';
-
-    function badge(stock, isCustom = false) {
-      if (isCustom) return `<span class="stock-badge stock-badge--custom">⭐ Custom Build (Order)</span>`;
-      if (stock === 0) return `<span class="stock-badge stock-badge--zero">🚫 Hết hàng (0)</span>`;
-      if (stock < 3) return `<span class="stock-badge stock-badge--danger"><span class="pulse-dot"></span> ⚠️ Cảnh báo: Chỉ còn ${stock}</span>`;
-      return `<span class="stock-badge stock-badge--ok">✅ Sẵn hàng (${stock})</span>`;
+    if (!admin) {
+      await signOut();
+      showLogin('Tài khoản này chưa được cấp quyền admin (chưa có trong bảng admin_users).');
+      return;
     }
+    $('#login-view').hidden = true;
+    $('#admin-view').hidden = false;
+    $('#btn-logout').hidden = false;
+    $('#admin-email').textContent = session.user?.email || '';
+    await loadProducts();
+  }
+  $('#form-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('#btn-login');
+    btn.disabled = true; btn.textContent = 'Đang đăng nhập...';
+    try {
+      const sess = await signIn($('#login-email').value.trim(), $('#login-password').value);
+      await enterAdmin(sess);
+    } catch (err) {
+      showLogin(/invalid login credentials/i.test(err.message)
+        ? 'Sai email hoặc mật khẩu.'
+        : `Đăng nhập thất bại: ${err.message}`);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Đăng nhập';
+    }
+  });
+  $('#btn-logout').addEventListener('click', async () => {
+    await signOut();
+    session = null; products = [];
+    showLogin();
+    toast('Đã đăng xuất');
+  });
 
-    tbody.innerHTML = groups.map(({ item, skus: groupSkus }) => {
-      const stepper = (val, colorId = '') => `
-        <div class="stock-stepper">
-          <button type="button" class="btn-step" data-step="-1" data-id="${item.id}" data-color="${colorId}" title="Giảm 1 sp">-</button>
-          <input type="number" class="stock-input ${val < 3 ? 'is-low' : ''}" value="${val}" min="0" max="9999" data-id="${item.id}" data-color="${colorId}" aria-label="Tồn kho">
-          <button type="button" class="btn-step" data-step="1" data-id="${item.id}" data-color="${colorId}" title="Tăng 1 sp">+</button>
-        </div>`;
+  /* ---------- Tải + hiển thị danh sách ---------- */
+  async function loadProducts() {
+    const errBox = $('#setup-error');
+    errBox.hidden = true;
+    try {
+      products = await rest('products',
+        'select=*,product_colors(id,name,hex,price,stock,sort_order)&order=sort_order.asc,created_at.asc&product_colors.order=sort_order.asc',
+        { token: session.access_token });
+      products.forEach((p) => { p.colors = p.product_colors; });
+    } catch (err) {
+      products = [];
+      errBox.hidden = false;
+      errBox.textContent = isSetupMissing(err) ? setupHint : `Không tải được sản phẩm: ${err.message}`;
+    }
+    renderList();
+  }
 
-      const brandCatCell = `
-        <span style="font-weight:600">${esc(item.brand)}</span>
-        <div class="muted" style="font-size:12px">${catNames[item.category] || item.category}${getSubName(item.category, item.subCategory) ? ` · <span style="color:var(--p-action);font-weight:600">${esc(getSubName(item.category, item.subCategory))}</span>` : ''}</div>
-      `;
+  function visibleProducts() {
+    let list = products.filter((p) =>
+      [p.name, p.brand, p.slug, p.category, p.subcategory].join(' ').toLowerCase().includes(filters.q));
+    if (filters.hideZero) list = list.filter((p) => totalStock(p) > 0);
+    if (filters.lowOnly) list = list.filter((p) =>
+      p.product_colors?.length ? p.product_colors.some((c) => c.stock < 3) : totalStock(p) < 3);
+    const by = {
+      'sort-asc': (a, b) => (a.sort_order - b.sort_order) || a.name.localeCompare(b.name),
+      'stock-asc': (a, b) => totalStock(a) - totalStock(b),
+      'stock-desc': (a, b) => totalStock(b) - totalStock(a),
+      'name-asc': (a, b) => a.name.localeCompare(b.name),
+      'price-desc': (a, b) => b.price - a.price,
+      'price-asc': (a, b) => a.price - b.price,
+    };
+    return list.sort(by[filters.sort] || by['sort-asc']);
+  }
 
-      const actionsCell = `
-        <div class="stock-actions-cell">
-          <button type="button" class="btn-mini-action" data-edit-id="${item.id}" title="Chỉnh sửa sản phẩm">
-            ✏️ Sửa
+  function renderList() {
+    const lowSkus = products.reduce((n, p) =>
+      n + (p.product_colors?.length ? p.product_colors.filter((c) => c.stock < 3).length : totalStock(p) < 3 ? 1 : 0), 0);
+    $('#k-total').textContent = products.length;
+    $('#k-published').textContent = products.filter((p) => p.is_published).length;
+    $('#k-lowstock').textContent = `${lowSkus} SKU`;
+    $('#k-stock').textContent = products.reduce((n, p) => n + totalStock(p), 0);
+
+    const list = visibleProducts();
+    $('#stock-count-summary').textContent = `${list.length} sản phẩm`;
+    $('#stock-empty').style.display = list.length ? 'none' : 'block';
+    $('#stock-rows').innerHTML = list.map((p) => {
+      const stock = totalStock(p);
+      const chips = (p.product_colors || []).map((c) =>
+        `<span class="stock-color-chip"><i style="background:${esc(c.hex)}"></i>${esc(c.name)} · ${vnd(c.price)} · còn ${c.stock}</span>`).join('<br>');
+      return `<tr class="${stock === 0 ? 'stock-row--zero' : stock < 3 ? 'stock-row--danger' : ''}${p.is_published ? '' : ' stock-row--hidden'}">
+        <td>${p.images?.[0] ? `<img class="stock-thumb" src="${esc(p.images[0])}" alt="">` : '<span class="muted">—</span>'}</td>
+        <td><div class="stock-prod-title">${esc(p.name)}</div><div class="stock-prod-sku">${esc(p.slug)}</div></td>
+        <td>${esc(p.category)}${p.subcategory ? ` / ${esc(p.subcategory)}` : ''}<br><small class="muted">${esc(p.brand || '')}</small></td>
+        <td style="text-align:right;font-weight:600">${esc(priceLabel(p))}</td>
+        <td style="text-align:center"><strong class="${stock < 3 ? 'stock-badge stock-badge--danger' : ''}">${stock}</strong>${chips ? `<div style="margin-top:6px;text-align:left">${chips}</div>` : ''}</td>
+        <td style="text-align:center">
+          <button type="button" class="btn-row-action" data-toggle-publish="${p.id}" aria-pressed="${p.is_published}">
+            ${p.is_published ? 'Đang hiện' : 'Đang ẩn'}
           </button>
-          <button type="button" class="btn-mini-action btn-mini-action--del" data-del-id="${item.id}" title="Xóa sản phẩm">
-            🗑️ Xóa
-          </button>
-        </div>
-      `;
-
-      const hasColors = !item.isCustom && item.colors?.length > 0;
-
-      if (!hasColors) {
-        const isZero = !item.isCustom && item.stock === 0;
-        const isLow = !item.isCustom && item.stock > 0 && item.stock < 3;
-        const isDanger = !item.isCustom && item.stock < 3;
-        const rowCls = isZero ? 'stock-row--zero' : isLow ? 'stock-row--danger' : '';
-        const stockCell = item.isCustom ? '<span class="muted" style="font-size:12px">Không giới hạn kho</span>' : stepper(item.stock);
-
-        return `
-          <tr class="${rowCls}">
-            <td>
-              <img src="${item.img}" class="stock-thumb" alt="${esc(item.name)}" onerror="this.src='img/red-translucent.webp'">
-            </td>
-            <td>
-              <div class="stock-prod-title">${esc(item.name)}</div>
-              <div class="stock-prod-sku">ID: ${item.id}</div>
-            </td>
-            <td>
-              ${brandCatCell}
-            </td>
-            <td style="text-align:right;font-weight:600">
-              ${vnd(item.price)}
-            </td>
-            <td style="text-align:center">
-              <span style="font-size:16px;font-weight:700;color:${isDanger ? '#d70015' : 'inherit'}">
-                ${item.isCustom ? '∞' : item.stock}
-              </span>
-            </td>
-            <td style="text-align:center">
-              ${badge(item.stock, item.isCustom)}
-            </td>
-            <td style="text-align:center">
-              ${stockCell}
-            </td>
-            <td style="text-align:center">
-              ${actionsCell}
-            </td>
-          </tr>
-        `;
-      }
-
-      const n = item.colors.length;
-      const k = item.colors.filter(c => c.stock === 0).length;
-      const groupStatusBadge = k > 0
-        ? `<span class="stock-badge stock-badge--danger">⚠️ Hết ${k}/${n} màu</span>`
-        : `<span class="stock-badge stock-badge--ok">✅ ${n} màu còn hàng</span>`;
-
-      const headerRow = `
-        <tr class="stock-group">
-          <td>
-            <img src="${item.img}" class="stock-thumb" alt="${esc(item.name)}" onerror="this.src='img/red-translucent.webp'">
-          </td>
-          <td>
-            <div class="stock-prod-title">${esc(item.name)}</div>
-            <div class="stock-prod-sku">ID: ${item.id} · ${item.colors.length} màu</div>
-          </td>
-          <td>
-            ${brandCatCell}
-          </td>
-          <td style="text-align:right;font-weight:600">
-            ${vnd(item.price)}
-          </td>
-          <td style="text-align:center">
-            <span style="font-size:16px;font-weight:700;color:${item.stock < 3 ? '#d70015' : 'inherit'}">${item.stock}</span>
-            <div class="muted" style="font-size:11px">tổng</div>
-          </td>
-          <td style="text-align:center">
-            ${groupStatusBadge}
-          </td>
-          <td style="text-align:center"></td>
-          <td style="text-align:center">
-            ${actionsCell}
-          </td>
-        </tr>
-      `;
-
-      const skuRows = groupSkus.map(({ color, sku }) => {
-        const isZero = color.stock === 0;
-        const isLow = color.stock > 0 && color.stock < 3;
-        const skuRowCls = isZero ? 'stock-row--zero' : isLow ? 'stock-row--danger' : '';
-        const cImg = imgOf[item.id + ':' + color.id];
-        const thumbHtml = cImg
-          ? `<img src="${cImg}" class="stock-thumb stock-thumb--sm" alt="${esc(color.name)}" onerror="this.src='img/red-translucent.webp'">`
-          : `<span class="stock-swatch" style="background:${esc(color.hex || '')}"></span>`;
-
-        return `
-          <tr class="stock-sku${skuRowCls ? ' ' + skuRowCls : ''}">
-            <td>
-              ${thumbHtml}
-            </td>
-            <td>
-              <div class="stock-prod-title">${esc(item.name)} — <span class="stock-sku-color">${esc(color.name)}</span></div>
-              <div class="stock-prod-sku">SKU: ${sku}</div>
-            </td>
-            <td>
-              <span class="stock-color-chip"><i style="background:${esc(color.hex || '')}"></i>${esc(color.name)}</span>
-            </td>
-            <td style="text-align:right;font-weight:600">
-              ${vnd(item.price)}
-            </td>
-            <td style="text-align:center">
-              <span style="font-size:16px;font-weight:700;color:${color.stock < 3 ? '#d70015' : 'inherit'}">${color.stock}</span>
-            </td>
-            <td style="text-align:center">
-              ${badge(color.stock)}
-            </td>
-            <td style="text-align:center">
-              ${stepper(color.stock, color.id)}
-            </td>
-            <td style="text-align:center"></td>
-          </tr>
-        `;
-      }).join('');
-
-      return headerRow + skuRows;
+        </td>
+        <td><div class="stock-actions-cell">
+          <button type="button" class="btn-row-action" data-edit="${p.id}">Sửa</button>
+          <a class="btn-row-action" href="product.html?id=${encodeURIComponent(p.slug)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Xem</a>
+          <button type="button" class="btn-row-action" data-delete="${p.id}" style="color:#d70015">Xóa</button>
+        </div></td>
+      </tr>`;
     }).join('');
   }
 
-  // --- PRODUCT CRUD LOGIC (Thêm, Sửa, Xóa & Upload File) ---
-  const modalProduct = $('#modal-product');
-  const formProduct = $('#form-product');
-  const MAX_IMGS = 5;
-  let productImgs = [];
-  const imgListEl = $('#p-img-list');
-  const imgCountEl = $('#p-img-count');
-  const imgPreset = $('#p-img-preset');
-  const imgFileInput = $('#p-img-file');
-  const btnBrowseImg = $('#btn-browse-img');
-  const imgFilename = $('#p-img-filename');
-
-  function renderProductImgs() {
-    imgCountEl.textContent = `${productImgs.length}/${MAX_IMGS}`;
-    btnBrowseImg.disabled = productImgs.length >= MAX_IMGS;
-    imgListEl.innerHTML = productImgs.length
-      ? productImgs.map((src, i) => `
-        <div style="position:relative;width:72px;height:72px;border-radius:12px;border:1.5px solid #d1d1d6;overflow:hidden;background:#fff;flex-shrink:0">
-          <img src="${esc(src)}" alt="Ảnh ${i + 1}" style="width:100%;height:100%;object-fit:cover">
-          ${i === 0 ? '<span style="position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;padding:1px 5px;border-radius:6px">Chính</span>' : ''}
-          <button type="button" data-rm-img="${i}" aria-label="Xóa ảnh ${i + 1}" style="position:absolute;top:4px;right:4px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:11px;line-height:1;cursor:pointer;display:grid;place-items:center">✕</button>
-        </div>`).join('')
-      : '<span class="muted" style="font-size:12px">Chưa có ảnh nào được chọn.</span>';
-  }
-  imgListEl.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-rm-img]');
-    if (!btn) return;
-    productImgs.splice(Number(btn.dataset.rmImg), 1);
-    renderProductImgs();
-    imgFilename.textContent = productImgs.length ? `Đã chọn ${productImgs.length}/${MAX_IMGS} ảnh` : 'Chưa chọn ảnh (sẽ dùng ảnh mặc định nếu để trống)';
+  $('#stock-search').addEventListener('input', (e) => { filters.q = e.target.value.trim().toLowerCase(); renderList(); });
+  $('#stock-sort-select').addEventListener('change', (e) => { filters.sort = e.target.value; renderList(); });
+  $('#btn-toggle-zero').addEventListener('click', (e) => {
+    filters.hideZero = !filters.hideZero;
+    e.currentTarget.dataset.active = filters.hideZero;
+    $('#btn-toggle-zero-text').textContent = filters.hideZero ? 'Hiện cả tồn = 0' : 'Ẩn tồn = 0';
+    renderList();
+  });
+  $('#kpi-lowstock').addEventListener('click', () => {
+    filters.lowOnly = !filters.lowOnly;
+    $('#kpi-lowstock').setAttribute('aria-pressed', filters.lowOnly);
+    renderList();
   });
 
-  const soundSelect = $('#p-sound');
-  const audioFileInput = $('#p-audio-file');
-  const btnBrowseAudio = $('#btn-browse-audio');
-  const audioFilename = $('#p-audio-filename');
-  const audioPlayer = $('#p-audio-player');
-  const audioPreviewWrap = $('#p-audio-preview-wrap');
-  const btnRemoveAudio = $('#btn-remove-audio');
-  const audioDataInput = $('#p-audio-data');
+  $('#stock-rows').addEventListener('click', async (e) => {
+    const toggle = e.target.closest('[data-toggle-publish]');
+    const edit = e.target.closest('[data-edit]');
+    const del = e.target.closest('[data-delete]');
+    try {
+      if (toggle) {
+        const p = products.find((x) => x.id === toggle.dataset.togglePublish);
+        await rest('products', `id=eq.${p.id}`, {
+          method: 'PATCH', token: session.access_token,
+          body: { is_published: !p.is_published },
+          headers: { Prefer: 'return=minimal' },
+        });
+        p.is_published = !p.is_published;
+        renderList();
+        toast(p.is_published ? `Đã hiện “${p.name}”` : `Đã ẩn “${p.name}”`);
+      }
+      if (edit) openForm(products.find((x) => x.id === edit.dataset.edit));
+      if (del) {
+        const p = products.find((x) => x.id === del.dataset.delete);
+        if (!confirm(`Xóa hẳn sản phẩm “${p.name}”? Không khôi phục được.`)) return;
+        await rest('products', `id=eq.${p.id}`, { method: 'DELETE', token: session.access_token, headers: { Prefer: 'return=minimal' } });
+        for (const url of p.images || []) deleteProductImage(session, url).catch(() => {});
+        products = products.filter((x) => x.id !== p.id);
+        renderList();
+        toast(`Đã xóa “${p.name}”`);
+      }
+    } catch (err) {
+      toast(`Lỗi: ${err.message}`);
+    }
+  });
 
+  /* ---------- Form thêm/sửa ---------- */
   const categorySelect = $('#p-category');
   const subcategorySelect = $('#p-subcategory');
-  const subcategoryLabel = $('#p-subcat-label');
-
-  const NEW_SUB = '__new';
-  const subNewWrap = $('#p-subcat-new-wrap');
-  const subNewInput = $('#p-subcat-new');
-  function toggleNewSub() {
-    const on = subcategorySelect.value === NEW_SUB;
-    subNewWrap.hidden = !on;
-    subNewInput.required = on;
-    if (on) subNewInput.focus();
-  }
-
-  // suggested sub-categories (built-in + ones typed earlier) plus "type a new one"
-  function updateSubcatOptions(cat, selectedVal = '') {
-    const subs = (SUB_FILTERS[cat] || []).filter(s => s.id !== 'all');
-    if (subcategoryLabel) {
-      subcategoryLabel.textContent = SUBCAT_LABELS[cat] || 'Phân loại chi tiết *';
+  function updateSubcatOptions(cat, selected = '') {
+    const subs = (SUB_FILTERS[cat] || []).filter((s) => s.id !== 'all');
+    subcategorySelect.innerHTML = '<option value="">(Không phân loại con)</option>'
+      + subs.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')
+      + `<option value="${NEW_SUB}">+ Nhập phân loại mới...</option>`;
+    subcategorySelect.value = subs.some((s) => s.id === selected) ? selected : '';
+    if (selected && subcategorySelect.value !== selected) {
+      // Phân loại con tự nhập từ trước: giữ nguyên giá trị đã lưu
+      subcategorySelect.insertAdjacentHTML('beforeend', `<option value="${esc(selected)}">${esc(selected)}</option>`);
+      subcategorySelect.value = selected;
     }
-    subcategorySelect.innerHTML = (subs.length ? '' : '<option value="">(Chưa có phân loại con)</option>')
-      + subs.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')
-      + `<option value="${NEW_SUB}">➕ Nhập phân loại mới...</option>`;
-    subcategorySelect.value = subs.some(s => s.id === selectedVal) ? selectedVal : (subs[0]?.id || '');
-    subNewInput.value = '';
     toggleNewSub();
   }
+  const toggleNewSub = () => { $('#p-subcat-new-wrap').hidden = subcategorySelect.value !== NEW_SUB; };
+  categorySelect.addEventListener('change', () => updateSubcatOptions(categorySelect.value));
+  subcategorySelect.addEventListener('change', toggleNewSub);
 
-  if (categorySelect) {
-    categorySelect.onchange = () => {
-      updateSubcatOptions(categorySelect.value);
-    };
-  }
-  subcategorySelect.onchange = toggleNewSub;
-
-  // --- colour variants: rows of name + colour + own stock ---
+  // Tag màu: tên + mã màu + giá + tồn kho
   const colorsBox = $('#p-colors');
-  const stockInput = $('#p-stock');
-  function colorRowHtml(c = {}) {
-    return `<div class="color-row" data-cid="${esc(c.id || '')}">
+  const colorRowHtml = (c = {}) => `<div class="color-row">
       <input type="color" class="c-hex" value="${esc(c.hex || '#cccccc')}" aria-label="Mã màu">
-      <input type="text" class="c-name" value="${esc(c.name || '')}" placeholder="Tên màu (VD: Xanh Nhạt)" maxlength="30" required aria-label="Tên màu">
-      <input type="number" class="c-stock" value="${Number(c.stock) || 0}" min="0" max="9999" aria-label="Tồn kho màu này">
+      <input type="text" class="c-name" value="${esc(c.name || '')}" placeholder="Tên màu (VD: Trắng)" maxlength="30" required aria-label="Tên màu">
+      <input type="number" class="c-price" value="${Number(c.price ?? $('#p-price').value) || 0}" min="0" step="1000" aria-label="Giá màu này (VNĐ)" title="Giá màu này (VNĐ)">
+      <input type="number" class="c-stock" value="${Number(c.stock) || 0}" min="0" max="9999" aria-label="Tồn kho màu này" title="Tồn kho màu này">
       <button type="button" class="c-del" aria-label="Xóa màu này" title="Xóa màu">✕</button>
     </div>`;
-  }
   function readColorRows() {
-    const used = new Set();
-    return [...colorsBox.querySelectorAll('.color-row')].map(row => {
-      const name = row.querySelector('.c-name').value.trim();
-      let id = row.dataset.cid || slugify(name) || 'mau';
-      while (used.has(id)) id += '-2'; // two colours typed with the same name still get separate stock
-      used.add(id);
-      return { id, name, hex: row.querySelector('.c-hex').value, stock: Math.max(0, parseInt(row.querySelector('.c-stock').value) || 0) };
-    });
+    return [...colorsBox.querySelectorAll('.color-row')].map((row, i) => ({
+      name: row.querySelector('.c-name').value.trim(),
+      hex: row.querySelector('.c-hex').value,
+      price: Math.max(0, parseInt(row.querySelector('.c-price').value) || 0),
+      stock: Math.max(0, parseInt(row.querySelector('.c-stock').value) || 0),
+      sort_order: i,
+    })).filter((c) => c.name);
   }
-  // with colours the product total is their sum and cannot be typed by hand
   function syncColorTotal() {
     const colors = readColorRows();
-    const has = colors.length > 0;
-    stockInput.readOnly = has;
-    if (has) stockInput.value = colorTotal(colors);
-    $('#p-stock-label').textContent = has ? 'Tổng tồn kho (tự cộng từ các màu)' : 'Tồn kho ban đầu (< 3 sẽ báo đỏ) *';
+    const stockInput = $('#p-stock');
+    stockInput.readOnly = colors.length > 0;
+    if (colors.length) stockInput.value = colorTotal(colors);
+    $('#p-stock-label').textContent = colors.length ? 'Tổng tồn kho (tự cộng từ các màu)' : 'Tồn kho *';
     const total = $('#p-colors-total');
-    total.hidden = !has;
-    total.innerHTML = has ? `${colors.map(c => `${esc(c.name || '?')} [${c.stock}]`).join(' · ')} ➔ <b>Tổng: ${colorTotal(colors)}</b>` : '';
+    total.hidden = !colors.length;
+    total.innerHTML = colors.length
+      ? `${colors.map((c) => `${esc(c.name)} [${vnd(c.price)} · còn ${c.stock}]`).join(' · ')} → <b>Tổng: ${colorTotal(colors)}</b>` : '';
   }
-  function renderColorRows(colors = []) {
-    colorsBox.innerHTML = colors.map(colorRowHtml).join('');
-    syncColorTotal();
-  }
-  $('#btn-add-color').onclick = () => {
+  $('#btn-add-color').addEventListener('click', () => {
     colorsBox.insertAdjacentHTML('beforeend', colorRowHtml());
     colorsBox.lastElementChild.querySelector('.c-name').focus();
     syncColorTotal();
-  };
+  });
   colorsBox.addEventListener('click', (e) => {
     if (e.target.closest('.c-del')) { e.target.closest('.color-row').remove(); syncColorTotal(); }
   });
   colorsBox.addEventListener('input', syncColorTotal);
 
-  // 1. Upload nhiều ảnh trực tiếp từ máy tính (tối đa 5 ảnh)
-  const compressImageFile = (file) => new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (re) => {
-      const img = new Image();
-      img.onload = () => {
-        const max = 640;
-        let w = img.width, h = img.height;
-        if (w > max || h > max) {
-          if (w > h) { h = Math.round((h * max) / w); w = max; }
-          else { w = Math.round((w * max) / h); h = max; }
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
-      };
-      img.src = re.target.result;
-    };
-    reader.readAsDataURL(file);
+  // Ảnh: preview, tối đa 5, nén trước khi upload
+  function renderImages() {
+    $('#p-img-count').textContent = `${imageItems.length}/${MAX_IMGS}`;
+    $('#btn-browse-img').disabled = imageItems.length >= MAX_IMGS;
+    $('#p-img-list').innerHTML = imageItems.map((item, i) => `
+      <div class="img-thumb">
+        <img src="${esc(item.url)}" alt="Ảnh ${i + 1}">
+        <button type="button" data-remove-img="${i}" aria-label="Xóa ảnh ${i + 1}">✕</button>
+        ${i === 0 ? '<span>Ảnh chính</span>' : ''}
+      </div>`).join('');
+  }
+  $('#p-img-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-remove-img]');
+    if (!btn) return;
+    const [removed] = imageItems.splice(+btn.dataset.removeImg, 1);
+    if (removed?.file) URL.revokeObjectURL(removed.url);
+    else if (removed?.url) removedImageUrls.push(removed.url);
+    renderImages();
+  });
+  $('#btn-browse-img').addEventListener('click', () => $('#p-img-file').click());
+  $('#p-img-file').addEventListener('change', (e) => {
+    const files = [...(e.target.files || [])];
+    e.target.value = '';
+    const room = MAX_IMGS - imageItems.length;
+    if (files.length > room) toast(`Chỉ thêm được ${room} ảnh nữa (tối đa ${MAX_IMGS}).`);
+    files.slice(0, room).forEach((file) => imageItems.push({ file, url: URL.createObjectURL(file) }));
+    $('#p-img-filename').textContent = `Đã chọn ${imageItems.length}/${MAX_IMGS} ảnh`;
+    renderImages();
+  });
+  $('#btn-add-img-url').addEventListener('click', () => {
+    const url = $('#p-img-url').value.trim();
+    if (!/^https:\/\//.test(url)) return toast('Link ảnh phải bắt đầu bằng https://');
+    if (imageItems.length >= MAX_IMGS) return toast(`Đã đạt tối đa ${MAX_IMGS} ảnh.`);
+    imageItems.push({ url });
+    $('#p-img-url').value = '';
+    renderImages();
   });
 
-  btnBrowseImg.onclick = () => imgFileInput.click();
-  imgFileInput.onchange = async (e) => {
-    const files = Array.from(e.target.files || []);
-    imgFileInput.value = '';
-    if (!files.length) return;
-    const room = MAX_IMGS - productImgs.length;
-    if (room <= 0) return toast(`Đã đạt tối đa ${MAX_IMGS} ảnh cho mỗi sản phẩm.`);
-    const picked = files.slice(0, room);
-    if (files.length > room) toast(`Chỉ thêm được ${room} ảnh nữa (tối đa ${MAX_IMGS} ảnh).`);
-    imgFilename.textContent = `Đang nén ${picked.length} ảnh...`;
-    for (const file of picked) {
-      productImgs.push(await compressImageFile(file));
-    }
-    renderProductImgs();
-    imgFilename.textContent = `✅ Đã chọn ${productImgs.length}/${MAX_IMGS} ảnh`;
-    toast(`Đã thêm ${picked.length} ảnh thành công!`);
-  };
-
-  imgPreset.onchange = () => {
-    if (!imgPreset.value) return;
-    if (productImgs.length >= MAX_IMGS) {
-      imgPreset.value = '';
-      return toast(`Đã đạt tối đa ${MAX_IMGS} ảnh cho mỗi sản phẩm.`);
-    }
-    productImgs.push(imgPreset.value);
-    renderProductImgs();
-    imgFilename.textContent = `✅ Đã chọn ${productImgs.length}/${MAX_IMGS} ảnh`;
-    imgPreset.value = '';
-  };
-
-  // 2. Upload file âm thanh gõ từ máy tính (.mp3, .wav)
-  btnBrowseAudio.onclick = () => audioFileInput.click();
-  audioFileInput.onchange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    // localStorage holds ~5MB for the whole site and base64 adds a third: keep a sound test short
-    if (file.size > 1.5 * 1024 * 1024) {
-      alert('Vui lòng chọn file âm thanh dưới 1,5MB (đoạn gõ 5–10 giây, mp3).');
-      return;
-    }
-    audioFilename.textContent = `Đang tải ${file.name}...`;
-
-    const reader = new FileReader();
-    reader.onload = (re) => {
-      const dataUrl = re.target.result;
-      audioDataInput.value = dataUrl;
-      soundSelect.value = '';
-      audioPlayer.src = dataUrl;
-      audioPreviewWrap.style.display = 'flex';
-      audioFilename.textContent = `✅ Đã nhận: ${file.name} (${Math.round(file.size / 1024)} KB)`;
-      toast(`Đã tải file âm thanh "${file.name}" thành công! Bấm Play để nghe.`);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  btnRemoveAudio.onclick = () => {
-    audioDataInput.value = '';
-    audioPlayer.src = '';
-    audioPreviewWrap.style.display = 'none';
-    audioFilename.textContent = 'Chưa chọn file âm thanh riêng';
-    audioFileInput.value = '';
-    toast('Đã gỡ file âm thanh upload');
-  };
-
-  soundSelect.onchange = () => {
-    if (soundSelect.value) {
-      audioDataInput.value = '';
-      audioPlayer.src = '';
-      audioPreviewWrap.style.display = 'none';
-      audioFilename.textContent = `Dùng âm switch mẫu: ${soundSelect.options[soundSelect.selectedIndex].text}`;
-      const sw = PRODUCT.switches.find(s => s.id === soundSelect.value);
-      if (sw && sw.sound) playSwitch(sw.sound);
-    }
-  };
-
-  // Open Add Product Modal
-  $('#btn-add-product').onclick = () => {
-    $('#mp-title').textContent = 'Thêm sản phẩm mới';
-    $('#p-id').value = '';
-    formProduct.reset();
-    $('#p-category').value = 'ban-phim-co';
-    updateSubcatOptions('ban-phim-co', 'layout-75');
-    productImgs = [];
-    renderProductImgs();
-    imgFilename.textContent = 'Chưa chọn ảnh (sẽ dùng ảnh mặc định nếu để trống)';
-    audioDataInput.value = '';
-    audioPlayer.src = '';
-    audioPreviewWrap.style.display = 'none';
-    audioFilename.textContent = 'Chưa chọn file âm thanh riêng';
-    renderColorRows([]);
-    $('#p-stock').value = 10;
-    modalProduct.showModal();
-  };
-
-  // Open Edit Product Modal
-  function openEditProduct(id) {
-    const item = inventory.find(i => i.id === id);
-    if (!item) return;
-    const catProd = getLiveCatalog().find(p => p.id === id);
-    const subCat = item.subCategory || catProd?.subCategory || '';
-
-    $('#mp-title').textContent = 'Chỉnh sửa sản phẩm: ' + item.name;
-    $('#p-id').value = item.id;
-    $('#p-name').value = item.name;
-    $('#p-category').value = item.category || 'ban-phim-co';
-    updateSubcatOptions(item.category || 'ban-phim-co', subCat);
-    $('#p-brand').value = item.brand || 'Keyboard';
-    $('#p-price').value = item.price || 0;
-    $('#p-stock').value = item.stock ?? 10;
-    renderColorRows(item.colors || []);
-    productImgs = (catProd?.imgs?.length ? [...catProd.imgs] : (item.img ? [item.img] : [])).slice(0, MAX_IMGS);
-    renderProductImgs();
-    imgFilename.textContent = productImgs.length ? `✅ Đang có ${productImgs.length}/${MAX_IMGS} ảnh` : 'Chưa có ảnh';
-    
-    soundSelect.value = item.soundId || '';
-    const audio = catProd?.audioData; // stored once, in the catalog
-    if (audio) {
-      audioDataInput.value = audio;
-      audioPlayer.src = audio;
-      audioPreviewWrap.style.display = 'flex';
-      audioFilename.textContent = '✅ Đang dùng file âm thanh riêng của sản phẩm';
-    } else {
-      audioDataInput.value = '';
-      audioPlayer.src = '';
-      audioPreviewWrap.style.display = 'none';
-      audioFilename.textContent = item.soundId ? `Dùng âm switch mẫu: ${item.soundId}` : 'Chưa chọn file âm thanh riêng';
-    }
-
-    $('#p-line').value = item.line || '';
-    modalProduct.showModal();
+  // Nén ảnh về cạnh dài nhất 1200px, WebP (không hỗ trợ thì JPEG)
+  async function compressImage(file) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.82));
+    if (blob?.type === 'image/webp') return { blob, ext: 'webp' };
+    const jpeg = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    return { blob: jpeg, ext: 'jpg' };
   }
 
-  // Delete Product
-  function deleteProduct(id) {
-    const item = inventory.find(i => i.id === id);
-    if (!item) return;
-    if (!confirm(`Bạn có chắc muốn xóa vĩnh viễn sản phẩm "${item.name}" khỏi kho và cửa hàng?`)) return;
-
-    // Remove from inventory
-    inventory = inventory.filter(i => i.id !== id);
-    saveInventory();
-
-    // Remove from catalog
-    let catalog = getLiveCatalog();
-    catalog = catalog.filter(p => p.id !== id);
-    saveCatalog(catalog);
-
-    renderInventory();
-    toast(`Đã xóa sản phẩm: ${item.name}`);
+  function openForm(p = null) {
+    editing = p;
+    removedImageUrls = [];
+    imageItems = (p?.images || []).map((url) => ({ url }));
+    $('#mp-title').textContent = p ? `Sửa: ${p.name}` : 'Thêm sản phẩm mới';
+    $('#p-id').value = p?.id || '';
+    $('#p-name').value = p?.name || '';
+    $('#p-slug').value = p?.slug || '';
+    $('#p-brand').value = p?.brand || '';
+    categorySelect.value = p?.category || 'ban-phim-co';
+    updateSubcatOptions(categorySelect.value, p?.subcategory || '');
+    $('#p-price').value = p?.price ?? '';
+    $('#p-stock').value = p ? totalStock(p) : 0;
+    $('#p-badge').value = p?.badge || '';
+    $('#p-sort').value = p?.sort_order ?? 0;
+    $('#p-line').value = p?.line || '';
+    $('#p-description').value = p?.description || '';
+    $('#p-specs').value = (p?.specs || []).map(([k, v]) => `${k}: ${v}`).join('\n');
+    $('#p-published').checked = p ? p.is_published : true;
+    colorsBox.innerHTML = (p?.product_colors || []).map(colorRowHtml).join('');
+    $('#p-img-filename').textContent = imageItems.length ? `Đang có ${imageItems.length}/${MAX_IMGS} ảnh` : 'Chưa chọn ảnh';
+    $('#form-error').hidden = true;
+    syncColorTotal();
+    renderImages();
+    $('#modal-product').showModal();
   }
+  $('#btn-add-product').addEventListener('click', () => openForm());
 
-  // Handle Save (Create or Update)
-  formProduct.onsubmit = (e) => {
+  $('#form-product').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const id = $('#p-id').value.trim();
-    const name = $('#p-name').value.trim();
-    const category = $('#p-category').value;
-    const colors = readColorRows();
-    if (colors.some(c => !c.name)) return toast('Vui lòng nhập tên cho tất cả các màu (hoặc xóa dòng màu trống).');
-    let subCategory = subcategorySelect.value || (category === 'ban-phim-co' ? 'layout-75' : 'all');
-    if (subCategory === NEW_SUB) { // saved for reuse, and shows up in the san-pham.html filters
-      subCategory = addCustomSub(category, subNewInput.value);
-      if (!subCategory) return toast('Vui lòng nhập tên phân loại mới.');
-    }
-    const brand = $('#p-brand').value.trim();
-    const price = parseInt($('#p-price').value) || 0;
-    const stock = colors.length ? colorTotal(colors) : (parseInt($('#p-stock').value) || 0);
-    // the catalog keeps each colour's photos (matched by id) next to the admin's name and hex
-    const catColors = (old) => colors.length ? colors.map(c => ({ ...(old?.find(o => o.id === c.id) || {}), id: c.id, name: c.name, hex: c.hex })) : undefined;
-    const imgs = productImgs.length ? productImgs.slice(0, MAX_IMGS) : ['img/red-translucent.webp'];
-    const img = imgs[0];
-    const soundId = soundSelect.value;
-    const audioData = audioDataInput.value;
-    const line = $('#p-line').value.trim();
-    const isCustom = category === 'custom-build';
-
-    let catalog = getLiveCatalog();
-
-    if (id) {
-      // EDIT EXISTING PRODUCT
-      const item = inventory.find(i => i.id === id);
-      if (item) {
-        item.name = name;
-        item.category = category;
-        item.subCategory = subCategory;
-        item.brand = brand;
-        item.price = price;
-        item.stock = stock;
-        item.colors = item.isCustom || category === 'custom-build' ? undefined : colors;
-        item.img = img;
-        item.soundId = soundId;
-        item.line = line;
-        item.isCustom = isCustom;
+    const btn = $('#btn-save');
+    const errBox = $('#form-error');
+    errBox.hidden = true;
+    btn.disabled = true; btn.textContent = 'Đang lưu...';
+    try {
+      let subcategory = subcategorySelect.value;
+      if (subcategory === NEW_SUB) {
+        subcategory = addCustomSub(categorySelect.value, $('#p-subcat-new').value);
+        if (!subcategory) throw new Error('Vui lòng nhập tên phân loại mới.');
       }
-
-      // Update in catalog
-      const catProd = catalog.find(p => p.id === id);
-      if (catProd) {
-        catProd.name = name;
-        catProd.category = category;
-        catProd.subCategory = subCategory;
-        catProd.type = category;
-        catProd.brand = brand;
-        catProd.price = price;
-        catProd.soundId = soundId;
-        catProd.audioData = audioData;
-        catProd.line = line;
-        catProd.imgs = imgs;
-        catProd.colors = catColors(catProd.colors);
-        catProd.inStock = stock > 0;
-        catProd.adminEdited = true;
+      // Upload ảnh mới trước; ảnh cũ/link giữ nguyên URL
+      const images = [];
+      for (const item of imageItems) {
+        if (!item.file) { images.push(item.url); continue; }
+        btn.textContent = `Đang upload ảnh ${images.length + 1}/${imageItems.length}...`;
+        const { blob, ext } = await compressImage(item.file);
+        images.push(await uploadProductImage(session, blob, ext));
       }
-      toast(`Đã cập nhật sản phẩm: ${name}`);
-    } else {
-      // CREATE NEW PRODUCT
-      const slug = name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'sp';
-      const newId = `${slug}-${Date.now().toString().slice(-4)}`;
-
-      const newItem = {
-        id: newId,
-        name,
-        brand,
-        category,
-        subCategory,
-        price,
-        stock,
-        colors: isCustom ? undefined : colors,
-        img,
-        soundId,
-        line,
-        isCustom,
-        hidden: false
+      const colors = readColorRows();
+      const payload = {
+        slug: slugify($('#p-slug').value) || slugify($('#p-name').value),
+        name: $('#p-name').value.trim(),
+        brand: $('#p-brand').value.trim(),
+        category: categorySelect.value,
+        subcategory,
+        price: Math.max(0, parseInt($('#p-price').value) || 0),
+        stock: colors.length ? colorTotal(colors) : Math.max(0, parseInt($('#p-stock').value) || 0),
+        badge: $('#p-badge').value.trim(),
+        line: $('#p-line').value.trim(),
+        description: $('#p-description').value.trim(),
+        specs: $('#p-specs').value.split('\n').map((line) => {
+          const i = line.indexOf(':');
+          return i > 0 ? [line.slice(0, i).trim(), line.slice(i + 1).trim()] : null;
+        }).filter(Boolean),
+        images,
+        is_published: $('#p-published').checked,
+        sort_order: parseInt($('#p-sort').value) || 0,
       };
-      inventory.unshift(newItem);
+      if (!payload.slug) throw new Error('Tên sản phẩm không tạo được slug, hãy nhập slug thủ công.');
 
-      // Add to catalog
-      const newCatProd = {
-        id: newId,
-        name,
-        brand,
-        category,
-        type: category,
-        subCategory,
-        price,
-        badge: 'MỚI VỀ',
-        inStock: stock > 0,
-        soundId,
-        audioData,
-        line,
-        imgs,
-        colors: catColors()
-      };
-      catalog.unshift(newCatProd);
-      toast(`Đã thêm sản phẩm mới: ${name}`);
-    }
-
-    if (!trySave(() => { saveCatalog(catalog); saveInventory(); })) { inventory = initInventory(); return; }
-    modalProduct.close();
-    renderInventory();
-  };
-
-  // --- EVENT LISTENERS ---
-  document.addEventListener('keydown', (e) => {
-    const kpi = e.target.closest?.('#kpi-lowstock');
-    if (kpi && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault();
-      kpi.click();
-    }
-  });
-
-  // Toggle Hide Zero Stock
-  $('#btn-toggle-zero').onclick = () => {
-    hideZeroStock = !hideZeroStock;
-    $('#btn-toggle-zero').setAttribute('data-active', hideZeroStock);
-    $('#btn-toggle-zero-text').textContent = hideZeroStock ? 'Đang ẩn tồn = 0' : 'Ẩn tồn = 0';
-    $('#btn-toggle-zero-icon').textContent = hideZeroStock ? '🙈' : '👁️';
-    renderInventory();
-    toast(hideZeroStock ? 'Đã ẩn các sản phẩm có tồn kho = 0' : 'Đang hiển thị tất cả sản phẩm');
-  };
-
-  // Sort dropdown
-  $('#stock-sort-select').onchange = (e) => {
-    stockSort = e.target.value;
-    updateSortIndicators();
-    renderInventory();
-  };
-
-  // Clickable column headers for sorting
-  document.addEventListener('click', (e) => {
-    const th = e.target.closest('th.th-sortable');
-    if (th) {
-      const col = th.dataset.sort;
-      if (stockSort === `${col}-asc`) {
-        stockSort = `${col}-desc`;
+      let productId = editing?.id;
+      if (productId) {
+        await rest('products', `id=eq.${productId}`, {
+          method: 'PATCH', token: session.access_token, body: payload, headers: { Prefer: 'return=minimal' },
+        });
       } else {
-        stockSort = `${col}-asc`;
+        const [created] = await rest('products', 'select=id', {
+          method: 'POST', token: session.access_token, body: payload, headers: { Prefer: 'return=representation' },
+        });
+        productId = created.id;
       }
-      updateSortIndicators();
-      renderInventory();
+      // Thay toàn bộ tag màu của sản phẩm (đơn giản, đúng với quy mô shop)
+      await rest('product_colors', `product_id=eq.${productId}`, {
+        method: 'DELETE', token: session.access_token, headers: { Prefer: 'return=minimal' },
+      });
+      if (colors.length) {
+        await rest('product_colors', '', {
+          method: 'POST', token: session.access_token,
+          body: colors.map((c) => ({ ...c, product_id: productId })),
+          headers: { Prefer: 'return=minimal' },
+        });
+      }
+      for (const url of removedImageUrls) deleteProductImage(session, url).catch(() => {});
+      $('#modal-product').close();
+      toast(editing ? `Đã lưu “${payload.name}”` : `Đã thêm “${payload.name}”`);
+      await loadProducts();
+    } catch (err) {
+      errBox.hidden = false;
+      errBox.textContent = isSetupMissing(err) ? setupHint
+        : /product_colors/i.test(err.message) ? 'Có hai tag màu trùng tên, hãy đổi tên một màu.'
+        : /duplicate key|products_slug_key/i.test(err.message) ? 'Slug đã trùng với sản phẩm khác, hãy đổi slug.'
+        : `Lưu thất bại: ${err.message}`;
+    } finally {
+      btn.disabled = false; btn.textContent = 'Lưu sản phẩm';
     }
   });
 
-  // Search input
-  $('#stock-search').oninput = (e) => {
-    stockSearchQuery = e.target.value;
-    renderInventory();
-  };
-
-  // Stepper adjustments & edit/delete buttons
-  document.addEventListener('click', (e) => {
-    const stepBtn = e.target.closest('.btn-step');
-    if (stepBtn) {
-      const id = stepBtn.dataset.id;
-      const step = parseInt(stepBtn.dataset.step) || 0;
-      const item = inventory.find(i => i.id === id);
-      if (item) {
-        const c = setStock(item, stepBtn.dataset.color, (cur) => cur + step);
-        saveInventory();
-        renderInventory();
-        toast(`${item.name}${c ? ' · ' + c.name : ''}: Tồn kho hiện tại ${c ? c.stock : item.stock}`);
-      }
-      return;
-    }
-
-    const editBtn = e.target.closest('[data-edit-id]');
-    if (editBtn) {
-      openEditProduct(editBtn.dataset.editId);
-      return;
-    }
-
-    const delBtn = e.target.closest('[data-del-id]');
-    if (delBtn) {
-      deleteProduct(delBtn.dataset.delId);
-      return;
-    }
-
-    const kpi = e.target.closest('#kpi-lowstock');
-    if (kpi) {
-      lowOnly = !lowOnly;
-      kpi.setAttribute('aria-pressed', lowOnly);
-      renderInventory();
-      $('#section-inventory').scrollIntoView({ behavior: 'smooth' });
-      toast(lowOnly ? 'Chỉ hiện SKU tồn < 3' : 'Hiện tất cả SKU');
-    }
-  });
-
-  // Direct number input change
-  document.addEventListener('change', (e) => {
-    if (e.target.classList.contains('stock-input')) {
-      const id = e.target.dataset.id;
-      const val = Math.max(0, parseInt(e.target.value) || 0);
-      const item = inventory.find(i => i.id === id);
-      if (item) {
-        const c = setStock(item, e.target.dataset.color, () => val);
-        saveInventory();
-        renderInventory();
-        toast(`${item.name}${c ? ' · ' + c.name : ''}: Đã cập nhật tồn = ${val}`);
-      }
-    }
-  });
-
-  // Clear inventory data
-  $('#reset').onclick = () => {
-    if (!confirm('Xóa toàn bộ sản phẩm và tồn kho hiện có?')) return;
-    ['kb-inventory', 'kb-catalog'].forEach((k) => localStorage.removeItem(k));
-    location.reload();
-  };
-
-  // dialogs close via the shared handler in app.js (data-close-dialog and backdrop click)
-
-  // Initial renders
-  updateSortIndicators();
-  renderInventory();
+  // Khởi động: có phiên cũ còn hạn thì vào thẳng, không thì hiện form đăng nhập
+  const existing = await ensureSession();
+  if (existing) await enterAdmin(existing);
+  else showLogin();
 </script>
 </body>
 </html>

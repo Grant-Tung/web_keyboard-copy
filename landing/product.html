@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sản phẩm | Keyboard</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="Chọn màu, chọn switch và nghe thử tiếng gõ trước khi mua. Cọc 100.000đ, COD toàn quốc.">
+<meta name="description" content="Xem ảnh, mô tả và giá theo màu của sản phẩm. Tư vấn và đặt hàng qua Zalo, giao COD toàn quốc.">
 <meta name="site-kind" content="tech">
 <meta name="page-type" content="product">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +36,7 @@
       </div>
     </div>
 
-    <!-- Cụm hành động: Tra cứu đơn, Tài khoản và Giỏ hàng -->
+    <!-- Cụm hành động: liên hệ Zalo -->
     <div class="nav__actions">
       <a class="btn btn--primary" href="https://zalo.me/0942109929" target="_blank" rel="noopener" style="height:40px;padding:0 18px">Chat Zalo</a>
     </div>
@@ -252,16 +252,12 @@
         <p class="color-stock" id="color-stock" aria-live="polite"></p>
       </fieldset>
 
-      <fieldset class="opt" id="switch">
-        <legend>Switch <span>· bấm 🎵 để nghe thử</span></legend>
-        <div class="switches" id="switches"></div>
-      </fieldset>
 
       <div class="buy__actions" id="buy-actions">
-        <div class="qty"><button type="button" data-q="-1" aria-label="Bớt">−</button><output id="qty">1</output><button type="button" data-q="1" aria-label="Thêm">+</button></div>
-        <button class="btn btn--primary" type="button" data-add>Mua qua Zalo</button>
+        <a class="btn btn--primary" href="https://zalo.me/0942109929" target="_blank" rel="noopener" data-zalo-buy style="justify-content:center;text-decoration:none">💬 Mua qua Zalo</a>
       </div>
-      <p class="buy__note">Bấm “Mua qua Zalo”: tin nhắn đặt hàng (mẫu, màu, switch, số lượng) được copy sẵn — chỉ cần dán và gửi. Shop xác nhận rồi giao COD.</p>
+      <p class="buy__note">Bấm “Mua qua Zalo”: tin nhắn gồm tên sản phẩm, màu và giá được copy sẵn — chỉ cần dán và gửi. Shop xác nhận rồi giao COD toàn quốc.</p>
+      <p class="buy__lead" id="description" style="white-space:pre-line"></p>
 
       <section class="specs" id="specs" aria-labelledby="specs-h">
         <h2 id="specs-h">Thông số kỹ thuật</h2>
@@ -307,120 +303,106 @@
   <div class="wrap">
     <div style="min-width:0"><div class="buybar__name" id="bar-name"></div><div class="buybar__var" id="bar-var"></div></div>
     <span class="price" id="bar-price"></span>
-    <button class="btn btn--primary" type="button" data-add tabindex="-1">Mua qua Zalo</button>
+    <a class="btn btn--primary" href="https://zalo.me/0942109929" target="_blank" rel="noopener" data-zalo-buy tabindex="-1" style="text-decoration:none">💬 Mua qua Zalo</a>
   </div>
 </div>
 
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module">
-  import { CATALOG, PRODUCT, vnd, CONTACT_ZALO, toast, bindSoundButtons, isPhoto, canBuy, stockBadge, esc } from './app.js';
+  import { CATALOG, vnd, CONTACT_ZALO, toast, isPhoto, stockBadge, esc } from './app.js';
   const $ = (s) => document.querySelector(s);
   const qs = new URLSearchParams(location.search);
   const p = CATALOG.find((x) => x.id === qs.get('id'));
-  if (!p) { // a wrong or old link: say so instead of silently showing another product
+  if (!p) { // link sai/cũ: nói rõ thay vì hiện nhầm sản phẩm khác
     document.title = 'Không tìm thấy sản phẩm | Keyboard';
     document.querySelector('main').innerHTML = '<div class="wrap" style="padding:140px 0 96px;text-align:center"><h1 style="margin:0 0 12px">Không tìm thấy sản phẩm</h1><p class="muted" style="margin:0 0 24px">Sản phẩm này không còn bán hoặc đường link bị sai.</p><a class="btn btn--primary" href="san-pham.html">Xem tất cả sản phẩm</a></div>';
-    await new Promise(() => {}); // stop the rest of this page script
+    await new Promise(() => {}); // dừng phần còn lại của script trang
   }
-  const kb = p.type === 'keyboard' || p.category === 'ban-phim-co';
-  // stock of one colour (undefined = not tracked yet); order goods are never "out" of a colour
+  // Hàng order không tính tồn kho theo màu; còn lại màu tồn = 0 là hết màu đó.
   const left = (c) => (p.category === 'hang-order' ? undefined : c?.stock);
   const isOut = (c) => left(c) === 0;
-  // open on the colour in the link, else the first colour still in stock
-  const state = { color: p.colors?.find((c) => c.id === qs.get('color')) || p.colors?.find((c) => !isOut(c)) || p.colors?.[0], sw: kb ? PRODUCT.switches[0] : null, qty: 1, img: 0 };
-  // an image the admin uploaded leads the gallery; colour variants keep their own photos after it
-  const imgs = () => {
-    const own = p.imgs || [], col = state.color?.imgs || [];
-    const list = own[0]?.startsWith('data:') ? [own[0], ...col] : (col.length ? col : own);
-    return list.length ? list : ['img/red-translucent.webp'];
+  // Mở đúng màu trong link (?color=<id>), không thì màu đầu tiên còn hàng.
+  const state = {
+    color: p.colors?.find((c) => String(c.id) === qs.get('color')) || p.colors?.find((c) => !isOut(c)) || p.colors?.[0],
+    img: 0,
   };
+  // Ảnh dùng chung cho sản phẩm, không đổi theo màu.
+  const imgs = p.imgs?.length ? p.imgs : ['img/red-translucent.webp'];
+  const price = () => state.color?.price ?? p.price;
 
   document.title = `${p.name} | Keyboard`;
   $('#brand').textContent = p.brand;
   $('#title').textContent = p.name;
   $('#bar-name').textContent = p.name;
   $('#line').textContent = p.line;
+  $('#description').textContent = p.description || '';
+  $('#description').hidden = !p.description;
   $('#color-opt').hidden = !p.colors;
-  $('#switch').hidden = !kb;
-  if (p.colors) $('#swatches').innerHTML = p.colors.map((c) => `<button type="button" class="swatch${isOut(c) ? ' is-out' : ''}" style="--c:${esc(c.hex)}" data-color="${esc(c.id)}" aria-label="${esc(c.name)}${isOut(c) ? ' (tạm hết hàng)' : ''}" title="${esc(c.name)}" aria-pressed="${c === state.color}"></button>`).join('');
-  if (kb) $('#switches').innerHTML = PRODUCT.switches.map((s) => `
-    <div class="sw" data-sound-host>
-      <button type="button" class="sw__pick" data-sw="${s.id}" aria-pressed="${s === state.sw}">
-        <span><strong>${s.name}</strong><small>${s.kind}</small></span>
-        <span class="sw__price">${s.add ? '+' + vnd(s.add) : 'Giá gốc'}</span>
-      </button>
-      <button type="button" class="sw__play" data-sound="${s.id}" aria-label="Nghe thử ${s.name}">🎵</button>
-    </div>`).join('');
-  const specs = p.specs || [['Hãng', p.brand], ['Dòng', p.line], ['Bảo hành', '12 tháng, 1 đổi 1 trong 7 ngày']];
-  $('#spec-list').innerHTML = specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-
-  const price = () => p.price + (state.sw?.add || 0);
-  const variant = () => [state.color && `Màu ${state.color.name}`, state.sw?.name].filter(Boolean).join(' · ') || 'Mặc định';
-  function gallery() {
-    const list = imgs(), src = list[state.img] || list[0];
-    const main = $('#main-img');
-    main.src = src; main.alt = `${p.name}${state.color ? ', màu ' + state.color.name : ''}`;
-    $('.gallery__main').classList.toggle('is-photo', isPhoto(src));
-    $('#thumbs').innerHTML = list.length > 1 ? list.map((s, i) => `<button type="button" data-img="${i}" aria-pressed="${i === state.img}" aria-label="Ảnh ${i + 1}" class="${isPhoto(s) ? 'is-photo' : ''}"><img src="${s}" alt=""></button>`).join('') : '';
+  if (p.colors) {
+    $('#swatches').innerHTML = p.colors.map((c) => `
+      <button type="button" class="color-tag${isOut(c) ? ' is-out' : ''}" data-color="${esc(c.id)}"
+        aria-label="Màu ${esc(c.name)}, ${vnd(c.price)}${isOut(c) ? ' (tạm hết hàng)' : ''}"
+        aria-pressed="${c === state.color}"
+        style="display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:999px;border:1.5px solid ${c === state.color ? 'var(--p-action)' : 'rgb(0 0 0 / .14)'};background:#fff;cursor:pointer;font:600 14px var(--font-text);color:var(--p-ink)${isOut(c) ? ';opacity:.55' : ''}">
+        <span aria-hidden="true" style="width:20px;height:20px;border-radius:50%;background:${esc(c.hex)};box-shadow:inset 0 0 0 1px rgb(0 0 0 / .15)"></span>
+        ${esc(c.name)} · ${vnd(c.price)}
+      </button>`).join('');
+    $('#swatches').style.flexWrap = 'wrap';
   }
-  const buyable = () => canBuy(p) && !isOut(state.color);
+  const specs = p.specs?.length ? p.specs : p.buildSpecs?.length ? p.buildSpecs
+    : [['Hãng', p.brand], ['Dòng', p.line], ['Bảo hành', '12 tháng, 1 đổi 1 trong 7 ngày']];
+  $('#spec-list').innerHTML = specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+
+  function gallery() {
+    const src = imgs[state.img] || imgs[0];
+    const main = $('#main-img');
+    main.src = src; main.alt = p.name;
+    $('.gallery__main').classList.toggle('is-photo', isPhoto(src));
+    $('#thumbs').innerHTML = imgs.length > 1
+      ? imgs.map((s, i) => `<button type="button" data-img="${i}" aria-pressed="${i === state.img}" aria-label="Ảnh ${i + 1}" class="${isPhoto(s) ? 'is-photo' : ''}"><img src="${esc(s)}" alt=""></button>`).join('')
+      : '';
+  }
   function render() {
     $('#price').textContent = $('#bar-price').textContent = vnd(price());
-    $('#bar-var').textContent = variant();
+    $('#bar-var').textContent = state.color ? `Màu ${state.color.name}` : stockBadge(p);
     if (state.color) {
-      $('#color-name').textContent = '· ' + state.color.name;
+      $('#color-name').textContent = `· ${state.color.name}`;
       const n = left(state.color), msg = $('#color-stock');
       msg.textContent = n === undefined ? '' : n > 0 ? `Còn ${n} sản phẩm` : 'Màu này tạm hết hàng';
       msg.classList.toggle('is-out', n === 0);
+      document.querySelectorAll('[data-color]').forEach((b) => {
+        const active = b.dataset.color === String(state.color.id);
+        b.setAttribute('aria-pressed', active);
+        b.style.borderColor = active ? 'var(--p-action)' : 'rgb(0 0 0 / .14)';
+      });
     }
-    // never more than this colour has left (5 per order at most)
-    const max = Math.max(1, Math.min(5, left(state.color) ?? 5));
-    state.qty = Math.min(state.qty, max);
-    $('#qty').textContent = state.qty;
-    document.querySelectorAll('[data-add]').forEach((b) => {
-      b.disabled = !buyable();
-      b.textContent = p.isCustomBuild ? 'Nhắn shop để đặt build' : !canBuy(p) ? stockBadge(p) : isOut(state.color) ? 'Màu này tạm hết hàng' : 'Mua qua Zalo';
-    });
   }
-  const fade = (fn) => { const m = $('.gallery__main'); m.classList.add('is-fading'); setTimeout(() => { fn(); m.classList.remove('is-fading'); }, 300); };
 
   document.addEventListener('click', (e) => {
-    const sw = e.target.closest('[data-color]');
-    if (sw) {
-      state.color = p.colors.find((c) => c.id === sw.dataset.color);
-      document.querySelectorAll('[data-color]').forEach((b) => b.setAttribute('aria-pressed', b === sw));
-      fade(gallery); render();
-    }
-    const card = e.target.closest('[data-sw]');
-    if (card) {
-      state.sw = PRODUCT.switches.find((s) => s.id === card.dataset.sw);
-      document.querySelectorAll('[data-sw]').forEach((b) => b.setAttribute('aria-pressed', b === card));
+    const tag = e.target.closest('[data-color]');
+    if (tag) { // chọn màu chỉ đổi giá/tồn kho, không đổi ảnh
+      state.color = p.colors.find((c) => String(c.id) === tag.dataset.color);
       render();
     }
     const th = e.target.closest('[data-img]');
-    if (th) { state.img = +th.dataset.img; fade(gallery); }
-    const q = e.target.closest('[data-q]');
-    if (q) { state.qty = Math.max(1, Math.min(5, state.qty + +q.dataset.q)); render(); }
-    if (e.target.closest('[data-add]') && buyable()) {
-      const msg = `Mình muốn mua ${p.name} – ${variant()} – SL ${state.qty} – ${vnd(price() * state.qty)}`;
+    if (th) { state.img = +th.dataset.img; gallery(); }
+    if (e.target.closest('[data-zalo-buy]')) {
+      const msg = `Mình muốn mua ${p.name}${state.color ? ` – Màu ${state.color.name}` : ''} – ${vnd(price())}`;
       navigator.clipboard?.writeText(msg).catch(() => {});
       toast('Đã copy tin nhắn đặt hàng, dán vào Zalo để gửi shop');
-      window.open(CONTACT_ZALO, '_blank', 'noopener');
     }
   });
-  bindSoundButtons();
 
-  // sticky buy bar: shows once the buy-actions row has scrolled under the sticky header (not only off the screen)
+  // Thanh mua dính đáy: hiện khi hàng nút Zalo đã cuộn qua khỏi header
   const bar = $('.buybar');
   const headerH = Math.round(Math.max(...[...document.querySelectorAll('.nav, .main-menu')].map((el) => el.getBoundingClientRect().bottom)));
   new IntersectionObserver(([e]) => {
     const on = !e.isIntersecting && e.boundingClientRect.top < headerH;
     bar.classList.toggle('is-on', on);
     bar.setAttribute('aria-hidden', !on);
-    bar.querySelector('button').tabIndex = on ? 0 : -1;
+    bar.querySelector('a').tabIndex = on ? 0 : -1;
   }, { rootMargin: `-${headerH}px 0px 0px 0px` }).observe($('#buy-actions'));
-  // render() also locks the buy buttons: custom builds, sold-out products and sold-out colours
   gallery(); render();
 </script>
 </body>

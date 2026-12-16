@@ -1,5 +1,8 @@
 # Hướng dẫn dùng CMS cho website MoneyKeyboard
 
+> **Đã superseded (2026-12-16):** backend hiện tại là Supabase, xem [supabase-huong-dan.md](supabase-huong-dan.md). Tài liệu CMS dưới đây chỉ còn để tham khảo lịch sử; `cms-catalog.js` chỉ là catalog dự phòng khi Supabase lỗi.
+
+
 Tổng quan về CMS: xem [cms-tong-quan.md](cms-tong-quan.md).
 
 ## Website lấy sản phẩm từ CMS như thế nào

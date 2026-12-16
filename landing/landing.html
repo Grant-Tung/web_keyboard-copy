@@ -668,7 +668,7 @@
     </a>
     <nav class="lp-nav-links" aria-label="Điều hướng">
       <a class="lp-nav-link" href="#san-pham">Sản phẩm</a>
-      <a class="lp-nav-link" href="#nghe-thu">Nghe thử</a>
+      <a class="lp-nav-link" href="#nghe-thu">Footage</a>
       <a class="lp-nav-link" href="#cam-ket">Cam kết</a>
       <a class="lp-nav-link" href="#lien-he">Liên hệ</a>
     </nav>
@@ -698,13 +698,13 @@
     </div>
   </section>
 
-  <!-- 4. Nghe thử (#nghe-thu): 4 FOOTAGE_ITEMS as image cards -->
+  <!-- 4. Footage (#nghe-thu): 4 FOOTAGE_ITEMS as image cards -->
   <section class="lp-section" id="nghe-thu">
     <div class="wrap">
       <div class="lp-section-head">
         <span class="lp-eyebrow">SOUND TEST THỰC TẾ</span>
-        <h2 class="lp-section-title">Nghe thử âm thanh switch</h2>
-        <p class="lp-section-sub">Trải nghiệm âm thanh gõ đặc trưng của từng dòng switch: Thock trầm ấm, Clack đanh giòn, Silent siêu êm và phím từ tính HE.</p>
+        <h2 class="lp-section-title">Footage build phím</h2>
+        <p class="lp-section-sub">Xem các tác phẩm build và mod phím thực tế của shop.</p>
       </div>
       <div class="lp-footage-grid" id="lp-footage-root">
         <!-- Populated by script -->
@@ -752,7 +752,7 @@
         <div class="lp-step-card">
           <div class="lp-step-num" aria-hidden="true">1</div>
           <h3 class="lp-step-title">Chọn mẫu</h3>
-          <p class="lp-step-desc">Duyệt danh sách các mẫu bàn phím cơ yêu thích và bấm nghe thử âm gõ switch thực tế để chọn sản phẩm phù hợp.</p>
+          <p class="lp-step-desc">Duyệt danh sách các mẫu bàn phím cơ yêu thích, xem ảnh và mô tả chi tiết để chọn sản phẩm phù hợp.</p>
         </div>
         <div class="lp-step-card">
           <div class="lp-step-num" aria-hidden="true">2</div>
@@ -809,10 +809,10 @@
 import {
   CATALOG,
   vnd,
+  priceLabel,
   firstImg,
   esc,
   stockBadge,
-  bindSoundButtons,
   CONTACT_ZALO,
   CONTACT_HOTLINE,
   CONTACT_ADDRESS,
@@ -847,7 +847,6 @@ const heroRoot = document.getElementById('lp-hero-root');
 const aula = CATALOG.find((p) => p.id === 'aula-f75') || CATALOG[0];
 if (heroRoot && aula) {
   const heroImg = firstImg(aula);
-  const heroSoundId = aula.soundId || 'graywood';
   heroRoot.innerHTML = `
     <div class="wrap">
       <div class="lp-hero-grid">
@@ -860,9 +859,6 @@ if (heroRoot && aula) {
             <a class="btn btn--primary lp-hero-btn" href="${CONTACT_ZALO}" target="_blank" rel="noopener" data-zalo data-name="${esc(aula.name)}" data-price="${vnd(aula.price)}">
               Mua qua Zalo
             </a>
-            <button class="btn btn--secondary lp-hero-btn" type="button" data-sound="${heroSoundId}">
-              ▶ Nghe tiếng gõ
-            </button>
           </div>
           <p class="lp-hero-note">Bấm mua sẽ mở Zalo, tin nhắn sản phẩm đã được copy sẵn – chỉ cần dán và gửi.</p>
         </div>
@@ -882,11 +878,8 @@ const keyboards = CATALOG.filter((p) => p.category === 'ban-phim-co');
 if (prodsRoot) {
   prodsRoot.innerHTML = keyboards.map((p) => {
     const src = firstImg(p);
-    const soundId = p.soundId || (p.category === 'ban-phim-co' || p.category === 'switch' ? 'graywood' : null);
-    const hasSound = Boolean(p.audioData || soundId);
-    const soundAttr = `${p.audioData ? `data-sound-file="${p.audioData}" ` : ''}data-sound="${soundId || 'graywood'}"`;
     return `
-      <article class="kmpd-pcard lp-pcard" data-sound-host>
+      <article class="kmpd-pcard lp-pcard">
         <span class="kmpd-badge-stock">${stockBadge(p)}</span>
         <div class="kmpd-pcard__img">
           <img src="${src}" alt="${esc(p.name)}" loading="lazy">
@@ -894,14 +887,10 @@ if (prodsRoot) {
         <span class="kmpd-pcard__brand">${esc(p.brand)}</span>
         <h3 class="kmpd-pcard__name">${esc(p.name)}</h3>
         <p class="kmpd-pcard__line">${esc(p.line)}</p>
-        ${hasSound ? `
-          <button class="kmpd-sound-btn" type="button" ${soundAttr}>
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>
-            <span>${p.audioData ? 'Nghe âm thực tế 🎵' : 'Nghe tiếng gõ 🎵'}</span>
-          </button>` : ''}
+        
         <div class="kmpd-pcard__footer">
-          <span class="kmpd-pcard__price">${vnd(p.price)}</span>
-          <a class="kmpd-pcard__link" data-zalo data-name="${esc(p.name)}" data-price="${vnd(p.price)}" href="${CONTACT_ZALO}" target="_blank" rel="noopener">
+          <span class="kmpd-pcard__price">${priceLabel(p)}</span>
+          <a class="kmpd-pcard__link" data-zalo data-name="${esc(p.name)}" data-price="${priceLabel(p)}" href="${CONTACT_ZALO}" target="_blank" rel="noopener">
             MUA QUA ZALO ↗
           </a>
         </div>
@@ -910,7 +899,7 @@ if (prodsRoot) {
   }).join('');
 }
 
-// 4. Render "Nghe thử" (#nghe-thu)
+// 4. Render footage (#nghe-thu)
 const footageRoot = document.getElementById('lp-footage-root');
 if (footageRoot) {
   const footageList = FOOTAGE_ITEMS.slice(0, 4);
@@ -923,11 +912,6 @@ if (footageRoot) {
       <div class="lp-footage-body">
         <h3 class="lp-footage-title">${esc(item.title)}</h3>
         <p class="lp-footage-desc">${esc(item.desc)}</p>
-        <div class="lp-footage-footer">
-          <button class="btn btn--secondary lp-footage-btn" type="button" data-sound="${item.soundId || 'graywood'}">
-            ▶ Nghe
-          </button>
-        </div>
       </div>
     </article>
   `).join('');
@@ -951,8 +935,6 @@ if (tiktokLinkEl) tiktokLinkEl.href = CONTACT_TIKTOK;
 const instaLinkEl = document.getElementById('lp-footer-instagram');
 if (instaLinkEl) instaLinkEl.href = CONTACT_INSTAGRAM;
 
-// Bind all switch sound buttons
-bindSoundButtons();
 </script>
 </body>
 </html>

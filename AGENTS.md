@@ -19,9 +19,9 @@
 
 - **Repo GitHub:** `https://github.com/Grant-Tung/web_keyboard-copy` (nhánh chính: `main`)
 - **Production URL (Vercel):** `https://webkeyboard.vercel.app/`
-  - `/` → Trang chọn gói (`index.html`)
-  - `/demo/` → Bản Shop + Trang quản trị (`demo/index.html`, `demo/admin.html`)
-  - `/landing/` → Bản Landing bán qua Zalo (`landing/index.html`, `landing/landing.html`)
+  - `/` → Chuyển hướng thẳng vào `demo/`
+  - `/demo/` → Bản chính: landing/catalog + Trang quản trị (`demo/index.html`, `demo/admin.html`)
+  - `/landing/` → Bản Landing bán qua Zalo (`landing/index.html`, `landing/landing.html`), đồng bộ phần trang khách với `demo/`
 - **Những thay đổi đã hoàn thành:**
   1. **Xóa Footage Reels** trên `demo/index.html` (chỉ giữ lại 5 dãy danh sách sản phẩm: Bàn phím cơ, Switch, Keycap, Phụ kiện, Custom Build).
   2. **Đổi toàn bộ tên shop & thông tin liên hệ** sang `Keyboard` và địa chỉ mới trên 27 file thuộc `demo/`, `landing/`, `index.html`, `scripts/server.js`.
@@ -29,6 +29,7 @@
   4. **Xóa toàn bộ sản phẩm mẫu** (`BUILTIN_CATALOG = []` trong `demo/app.js` & `landing/app.js`; `export default []` trong `demo/cms-catalog.js` & `landing/cms-catalog.js`) để chủ shop tự thêm. Thêm cờ `kb-clean-v1` trong `app.js` để tự dọn dữ liệu demo cũ trong `localStorage` một lần.
   5. **Tinh gọn `demo/admin.html`:** xóa toàn bộ phần Quản lý đơn hàng & điều phối vận chuyển, chỉ giữ lại **Quản lý Kho & Sản phẩm**.
   6. **Upload nhiều ảnh trong Admin (`demo/admin.html`):** hỗ trợ chọn nhiều ảnh cùng lúc (`multiple`) hoặc thêm từ ảnh mẫu, **tối đa 5 ảnh/sản phẩm**, có preview, đánh dấu ảnh `Chính`, nút `✕` xóa từng ảnh, tự nén JPEG 85% cạnh tối đa `640px`, lưu vào `catProd.imgs`.
+  7. **Đơn giản hóa thành landing page + backend Supabase (2026-12-16):** bỏ đăng nhập/đăng ký/tra cứu của khách, giỏ hàng, checkout, coupon, chọn switch và toàn bộ soundtest; mua hàng qua nút Zalo. Chỉ admin đăng nhập Supabase Auth vào `demo/admin.html` (kiểm tra bảng `admin_users`, RLS chặn ghi ở server). Sản phẩm/màu/ảnh lưu trên Supabase (`products`, `product_colors`, bucket `product-images`); mỗi phân loại riêng là một sản phẩm riêng, màu là tag có giá + tồn kho riêng, ảnh dùng chung không theo màu. Setup: xem `docs/supabase-huong-dan.md` + `supabase/setup.sql`.
 
 ---
 
@@ -41,11 +42,13 @@
   - `index.html` — Trang chọn gói ở root.
   - `vercel.json` — Cấu hình Static Site cho Vercel (`framework: null`, `buildCommand: ""`, `outputDirectory: "."`).
   - `scripts/server.js` — Local static server (KHÔNG được đưa ra thư mục gốc, nếu đặt `server.js` ở root Vercel sẽ nhận nhầm là Node.js Serverless Function và gây lỗi 404).
-  - `demo/app.js` & `landing/app.js` — Core store (`CATALOG`, `getLiveCatalog`, `saveCatalog`, Web Audio sound test, cart, search, mega menu).
+  - `demo/app.js` & `landing/app.js` — Core landing (`CATALOG` tải từ Supabase bằng top-level await, fallback `cms-catalog.js`; `priceLabel`, search, mega menu, nút Zalo nổi).
+  - `demo/supabase.js` & `landing/supabase.js` — Client Supabase qua fetch thuần (REST/Auth/Storage). Chỉ chứa Project URL + publishable key công khai; **cấm** đưa secret/service-role key vào code.
   - `demo/app.css` & `demo/assets/system.css` — Design tokens & toàn bộ style hệ thống.
-  - `demo/admin.html` — Trang Quản lý Kho & Sản phẩm (lưu vào `localStorage`: `kb-catalog`, `kb-inventory`).
-  - `demo/cms-catalog.js` & `landing/cms-catalog.js` — File catalog đồng bộ từ CMS (hiện đang để rỗng `[]`).
-- **Giới hạn `localStorage`:** Tổng dung lượng trình duyệt khoảng ~5MB. Khi xử lý ảnh/âm thanh upload từ máy tính, luôn nén ảnh (max `640px`, JPEG `0.85`) và giới hạn dung lượng audio (`<= 1.5MB`), bắt lỗi quota bằng `trySave(...)` để không lưu dở dang.
+  - `demo/admin.html` — Trang quản trị: đăng nhập Supabase Auth, CRUD sản phẩm/tag màu/ảnh qua REST + Storage. Không còn dữ liệu `localStorage`.
+  - `supabase/setup.sql` — Schema + RLS + bucket; chạy 1 lần trong SQL Editor (xem `docs/supabase-huong-dan.md`).
+  - `demo/cms-catalog.js` & `landing/cms-catalog.js` — Catalog dự phòng khi Supabase lỗi (hiện rỗng `[]`); cơ chế CMS cũ đã superseded.
+- **Ảnh sản phẩm:** Admin tự nén ảnh trước khi upload lên Supabase Storage (cạnh dài nhất `1200px`, WebP `0.82`, fallback JPEG `0.85`), tối đa 5 ảnh/sản phẩm, bucket giới hạn 2MB/file. `localStorage` chỉ còn giữ phiên đăng nhập admin.
 
 ---
 

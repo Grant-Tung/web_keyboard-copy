@@ -1,4 +1,7 @@
 # KEYBOARD - TÀI LIỆU TOÀN DIỆN VỀ KIẾN TRÚC & HƯỚNG DẪN PHÁT TRIỂN DỰ ÁN
+
+> **Đã superseded một phần (2026-12-16):** web đã thành landing page thuần + backend Supabase (bỏ giỏ hàng/checkout/soundtest/admin localStorage). Kiến trúc hiện tại xem `AGENTS.md` và `docs/supabase-huong-dan.md`; nội dung dưới đây là tài liệu lịch sử.
+
 > **Dành cho Lập trình viên & AI tiếp quản phát triển, bảo trì và mở rộng mã nguồn**  
 > **AI tiếp quản dự án hãy đọc [AGENTS.md](AGENTS.md) trước** để nắm trạng thái mới nhất, AI Rules và Design Guidelines.  
 > *Phiên bản tài liệu: 2.1 (Cập nhật thương hiệu Keyboard, Vercel Static Site, Admin Kho & Sản phẩm, Multi-image)*  

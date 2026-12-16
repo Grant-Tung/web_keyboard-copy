@@ -107,7 +107,7 @@
       </div>
     </div>
 
-    <!-- Cụm hành động: Tra cứu đơn, Tài khoản và Giỏ hàng -->
+    <!-- Cụm hành động: liên hệ Zalo -->
     <div class="nav__actions">
       <a class="btn btn--primary" href="https://zalo.me/0942109929" target="_blank" rel="noopener" style="height:40px;padding:0 18px">Chat Zalo</a>
     </div>
@@ -365,10 +365,10 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module">
   import {
-    bindSoundButtons,
     CATALOG,
     BRANDS,
     vnd,
+    priceLabel,
     firstImg,
     esc,
     stockBadge
@@ -428,9 +428,8 @@
       noProds.style.display = 'none';
       grid.innerHTML = list.map(p => {
         const src = firstImg(p);
-        const soundId = p.soundId || (p.category === 'ban-phim-co' || p.category === 'switch' ? 'graywood' : null);
         return `
-          <article class="kmpd-pcard" data-sound-host>
+          <article class="kmpd-pcard">
             <span class="kmpd-badge-stock">${stockBadge(p)}</span>
             <a class="kmpd-pcard__img" href="product.html?id=${p.id}">
               <img src="${src}" alt="${esc(p.name)}" loading="lazy">
@@ -440,13 +439,8 @@
               <a href="product.html?id=${p.id}">${esc(p.name)}</a>
             </h3>
             <p class="kmpd-pcard__line">${esc(p.line)}</p>
-            ${(p.audioData || soundId) ? `
-              <button class="kmpd-sound-btn" type="button" ${p.audioData ? `data-sound-file="${p.audioData}" ` : ''}data-sound="${soundId || 'graywood'}">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>
-                <span>${p.audioData ? 'Nghe âm thực tế 🎵' : 'Nghe tiếng gõ 🎵'}</span>
-              </button>` : ''}
             <div class="kmpd-pcard__footer">
-              <span class="kmpd-pcard__price">${vnd(p.price)}</span>
+              <span class="kmpd-pcard__price">${priceLabel(p)}</span>
               <a class="kmpd-pcard__link" href="product.html?id=${p.id}">
                 XEM SẢN PHẨM ↗
               </a>
@@ -456,7 +450,6 @@
       }).join('');
     }
 
-    bindSoundButtons();
   }
 
   document.getElementById('brand-tabs').addEventListener('click', (e) => {

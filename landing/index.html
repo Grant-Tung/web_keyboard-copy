@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Keyboard: Bàn phím cơ, Switch, Keycap & Custom Build theo yêu cầu</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="Chuyên bàn phím cơ, switch, keycap chính hãng và dịch vụ Custom Build theo yêu cầu. Phân loại chuẩn Layout 40%, 65%, 75%, TKL, Fullsize, phím HE chuyên game. Nghe thử âm thanh trực tiếp.">
+<meta name="description" content="Chuyên bàn phím cơ, switch, keycap chính hãng và dịch vụ Custom Build theo yêu cầu. Phân loại chuẩn Layout 40%, 65%, 75%, TKL, Fullsize, phím HE chuyên game. Tư vấn và đặt hàng qua Zalo.">
 <meta name="site-kind" content="tech">
 <meta name="page-type" content="product">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
 </head>
 <body>
 
-<!-- Header Hàng Trên Cùng: Logo - Ô Tìm Kiếm - Tài Khoản & Giỏ Hàng (Bỏ Mua Ngay) -->
+<!-- Header: Logo - Tìm kiếm - Chat Zalo -->
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="nav__logo" href="index.html">
@@ -38,7 +38,7 @@
       </div>
     </div>
 
-    <!-- Cụm hành động: Tra cứu đơn, Tài khoản và Giỏ hàng -->
+    <!-- Cụm hành động: liên hệ Zalo -->
     <div class="nav__actions">
       <a class="btn btn--primary" href="https://zalo.me/0942109929" target="_blank" rel="noopener" style="height:40px;padding:0 18px">Chat Zalo</a>
     </div>
@@ -236,14 +236,14 @@
 </nav>
 
 <main id="top">
-  <!-- FOOTAGE & SOUND STUDIO SECTION (Footage y chang kietmodphimdao: Video Reels, Sound Test, TikTok, YouTube) -->
+  <!-- Footage build phím (video TikTok của shop) -->
   <section class="footage-section" id="footage" aria-labelledby="footage-h">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <div>
           <h1 id="footage-h">Bán bàn phím cơ</h1>
           <h2>Bảo hành 3 tháng</h2>
-          <p>Xem video review thực tế cận cảnh, test độ trễ phím HE và trải nghiệm tiếng gõ switch chân thực trước khi chốt đơn.</p>
+          <p>Xem video review và các tác phẩm build thực tế của shop trên TikTok.</p>
           <div class="footage-channels">
             <a class="channel-pill" href="https://www.tiktok.com/@_strongxxx" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.82 4.47 6.27 6.27 0 0 0 1.88-4.47V8.58a8.27 8.27 0 0 0 4.84 1.56V6.69h-.95z"/></svg>
@@ -410,9 +410,6 @@
         <h4 id="modal-reel-heading" style="margin:0 0 4px;font-size:18px"></h4>
         <p id="modal-reel-desc" style="margin:0 0 16px;font-size:13px;color:#a1a1a6"></p>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-          <button class="btn btn--primary" type="button" id="modal-reel-play-sound" style="border-radius:999px">
-            🎵 Nghe âm thanh switch này
-          </button>
           <span id="modal-reel-stats" style="font-size:12px;color:#c7c7cc"></span>
         </div>
       </div>
@@ -481,13 +478,11 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module">
   import {
-    bindSoundButtons,
-    playSwitch,
     CATALOG,
     BRANDS,
-    PRODUCT,
     FOOTAGE_ITEMS,
     vnd,
+    priceLabel,
     firstImg,
     isPhoto,
     toast,
@@ -495,13 +490,11 @@
     stockBadge
   } from './app.js';
 
-  // Initialize sound buttons
-  bindSoundButtons();
 
 
 
   // ==========================================
-  // 1. FOOTAGE & SOUND STUDIO
+  // 1. Footage build phím
   // ==========================================
   const footageGrid = document.getElementById('footage-grid');
   footageGrid.innerHTML = FOOTAGE_ITEMS.map((item) => `
@@ -538,11 +531,6 @@
     document.getElementById('modal-reel-desc').textContent = item.desc;
     document.getElementById('modal-reel-stats').textContent = `${item.stats} · ${item.channel}`;
     
-    const playBtn = document.getElementById('modal-reel-play-sound');
-    playBtn.onclick = () => {
-      const sw = PRODUCT.switches.find(s => s.id === item.soundId) || PRODUCT.switches[0];
-      playSwitch(sw.sound);
-    };
 
     modal.showModal();
   });
@@ -553,7 +541,6 @@
   // ==========================================
   const renderKmpdCard = (p) => {
     const src = firstImg(p);
-    const soundId = p.soundId || (p.category === 'ban-phim-co' ? 'graywood' : (p.category === 'switch' ? 'graywood' : null));
 
     // Custom Build Card
     if (p.isCustomBuild) {
@@ -564,7 +551,7 @@
       ` : '';
 
       return `
-        <article class="kmpd-pcard" data-prod-id="${p.id}" data-cat="${p.category}" data-sub="${p.subCategory}" data-sound-host>
+        <article class="kmpd-pcard" data-prod-id="${p.id}" data-cat="${p.category}" data-sub="${p.subCategory}">
           <span class="kmpd-badge-custom">${p.badge || 'TÁC PHẨM ĐÃ BÀN GIAO'}</span>
           <div class="kmpd-pcard__img" data-cb-id="${p.id}" style="cursor:pointer" title="Bấm để xem chi tiết tác phẩm">
             <img src="${src}" alt="${esc(p.name)}" loading="lazy">
@@ -575,15 +562,10 @@
           </h3>
           <p class="kmpd-pcard__line">${esc(p.line)}</p>
           ${specsHtml}
-          ${(p.audioData || soundId) ? `
-            <button class="kmpd-sound-btn" type="button" ${p.audioData ? `data-sound-file="${p.audioData}"` : ''} data-sound="${soundId || 'graywood'}">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>
-              <span>${p.audioData ? 'Nghe âm thực tế 🎵' : 'Nghe âm bản build 🎵'}</span>
-            </button>` : ''}
           <div class="kmpd-pcard__footer">
             <div style="display:flex;flex-direction:column">
               <span class="kmpd-pcard__price-ref">Chi phí tham khảo:</span>
-              <span class="kmpd-pcard__price">${vnd(p.price)}</span>
+              <span class="kmpd-pcard__price">${priceLabel(p)}</span>
             </div>
             <button class="kmpd-pcard__btn-build" type="button" data-cb-id="${p.id}">
               Nhắn tin đặt build 💬
@@ -595,7 +577,7 @@
 
     // Standard Stock Card (Ảnh 2 của user)
     return `
-      <article class="kmpd-pcard" data-prod-id="${p.id}" data-cat="${p.category}" data-sub="${p.subCategory}" data-sound-host>
+      <article class="kmpd-pcard" data-prod-id="${p.id}" data-cat="${p.category}" data-sub="${p.subCategory}">
         <span class="kmpd-badge-stock">${stockBadge(p)}</span>
         <a class="kmpd-pcard__img" href="product.html?id=${p.id}">
           <img src="${src}" alt="${esc(p.name)}" loading="lazy">
@@ -605,13 +587,8 @@
           <a href="product.html?id=${p.id}">${esc(p.name)}</a>
         </h3>
         <p class="kmpd-pcard__line">${esc(p.line)}</p>
-        ${(p.audioData || soundId) ? `
-          <button class="kmpd-sound-btn" type="button" ${p.audioData ? `data-sound-file="${p.audioData}"` : ''} data-sound="${soundId || 'graywood'}">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>
-            <span>${p.audioData ? 'Nghe âm thực tế 🎵' : 'Nghe tiếng gõ 🎵'}</span>
-          </button>` : ''}
         <div class="kmpd-pcard__footer">
-          <span class="kmpd-pcard__price">${vnd(p.price)}</span>
+          <span class="kmpd-pcard__price">${priceLabel(p)}</span>
           <a class="kmpd-pcard__link" href="product.html?id=${p.id}">
             XEM SẢN PHẨM ↗
           </a>
@@ -671,7 +648,7 @@
       <strong style="display:block;font-size:16px;margin-bottom:8px">${p.name}</strong>
       <p style="margin:0 0 10px;font-size:13px;color:var(--p-muted)">${p.line}</p>
       <div style="font-size:14px;font-weight:700;color:var(--p-action);margin-bottom:12px">
-        Chi phí hoàn thiện tham khảo: ${vnd(p.price)}
+        Chi phí hoàn thiện tham khảo: ${priceLabel(p)}
       </div>
       <div style="font-size:12px;line-height:1.6;color:var(--p-ink);border-top:1px solid rgb(0 0 0 / .08);padding-top:10px">
         ${p.buildSpecs ? p.buildSpecs.map(([k, v]) => `<div><strong>${k}:</strong> ${v}</div>`).join('') : ''}

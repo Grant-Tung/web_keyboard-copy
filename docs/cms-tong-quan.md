@@ -1,5 +1,8 @@
 # Tổng quan CMS — cms.weeblab.net
 
+> **Đã superseded (2026-12-16):** backend hiện tại là Supabase, xem [supabase-huong-dan.md](supabase-huong-dan.md). Tài liệu CMS dưới đây chỉ còn để tham khảo lịch sử; `cms-catalog.js` chỉ là catalog dự phòng khi Supabase lỗi.
+
+
 > Khảo sát ngày 2026-11-16, chỉ đọc. Không ghi token/secret vào file này — lấy trong CMS khi cần.
 
 ## 1. CMS này là gì

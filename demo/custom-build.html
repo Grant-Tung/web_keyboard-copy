@@ -106,22 +106,9 @@
       </div>
     </div>
 
-    <!-- Cụm hành động: Tra cứu đơn, Tài khoản và Giỏ hàng -->
+    <!-- Cụm hành động: liên hệ Zalo -->
     <div class="nav__actions">
-      <button class="account-btn" type="button" data-open-tracking aria-label="Tra cứu đơn hàng">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><circle cx="18.5" cy="15.5" r="2.5"/><path d="M20.2 17.2 22 19"/></svg>
-        <span class="action-btn__label">Tra cứu đơn</span>
-      </button>
-
-      <button class="account-btn" type="button" id="account-btn" aria-label="Tài khoản">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-        <span class="action-btn__label">Tài khoản</span>
-      </button>
-
-      <button class="cart-btn" type="button" aria-label="Mở giỏ hàng">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
-        <span class="cart-btn__n"></span>
-      </button>
+      <a class="btn btn--primary" href="https://zalo.me/0942109929" target="_blank" rel="noopener" style="height:40px;padding:0 18px">Chat Zalo</a>
     </div>
 
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
@@ -331,117 +318,6 @@
       </a>
     </div>
 
-    <!-- BỘ TÍNH GIÁ & PHỐI CẤU HÌNH CUSTOM BUILD TỰ ĐỘNG -->
-    <section class="cb-cfg-container" id="custom-configurator">
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;border-bottom:1px solid rgb(0 0 0 / .08);padding-bottom:16px;flex-wrap:wrap;gap:12px">
-        <div>
-          <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--p-action);text-transform:uppercase">Interactive Build Studio</span>
-          <h2 style="font-size:26px;letter-spacing:-0.02em;margin:4px 0 6px">Tự Phối Cấu Hình Phím & Báo Giá Ngay</h2>
-          <p class="muted" style="margin:0;font-size:14px">Chọn từng linh kiện theo sở thích để xem tổng chi phí và gửi cấu hình qua Zalo chốt đơn nhanh chóng.</p>
-        </div>
-        <div style="font-size:13px;color:var(--p-muted)">
-          ⚡ <b>Hỗ trợ:</b> Lắp ráp hoàn thiện, test âm quay clip gửi bạn trước khi ship COD
-        </div>
-      </div>
-
-      <div class="cb-cfg-grid">
-        <!-- Cột trái: 4 Bước chọn linh kiện -->
-        <div class="cfg-steps-col">
-          <!-- Bước 1: Chọn Kit Phím -->
-          <div class="cfg-step">
-            <div class="cfg-step__title">
-              <span class="cfg-step__badge">1</span>
-              <span>Chọn Kit Bàn Phím (Vỏ, Mạch Hotswap, Plate & Foam)</span>
-            </div>
-            <div class="cfg-options-grid" id="cfg-kit-options"></div>
-          </div>
-
-          <!-- Bước 2: Chọn Switch -->
-          <div class="cfg-step">
-            <div class="cfg-step__title">
-              <span class="cfg-step__badge">2</span>
-              <span>Chọn Switch (Chất âm & Cảm giác gõ)</span>
-            </div>
-            <div class="cfg-options-grid" id="cfg-switch-options"></div>
-          </div>
-
-          <!-- Bước 3: Chọn Gói Mod Thủ Công -->
-          <div class="cfg-step">
-            <div class="cfg-step__title">
-              <span class="cfg-step__badge">3</span>
-              <span>Chọn Gói Dịch Vụ Mod Thủ Công (KMOD Specialty)</span>
-            </div>
-            <div class="cfg-options-grid" id="cfg-mod-options"></div>
-          </div>
-
-          <!-- Bước 4: Chọn Bộ Keycap -->
-          <div class="cfg-step">
-            <div class="cfg-step__title">
-              <span class="cfg-step__badge">4</span>
-              <span>Chọn Bộ Keycap Phối Kèm</span>
-            </div>
-            <div class="cfg-options-grid" id="cfg-keycap-options"></div>
-          </div>
-        </div>
-
-        <!-- Cột phải: Bảng Tạm Tính & Nút Gửi Zalo -->
-        <div class="cfg-summary-col">
-          <div class="cfg-summary-box">
-            <h3>Báo Giá Tạm Tính</h3>
-
-            <div class="cfg-line-item">
-              <div>
-                <small class="muted" style="display:block">1. Kit phím:</small>
-                <strong id="sum-kit-name">—</strong>
-              </div>
-              <span id="sum-kit-price">0đ</span>
-            </div>
-
-            <div class="cfg-line-item">
-              <div>
-                <small class="muted" style="display:block">2. Switch:</small>
-                <strong id="sum-switch-name">—</strong>
-              </div>
-              <span id="sum-switch-price">0đ</span>
-            </div>
-
-            <div class="cfg-line-item">
-              <div>
-                <small class="muted" style="display:block">3. Gói Mod KMOD:</small>
-                <strong id="sum-mod-name">—</strong>
-              </div>
-              <span id="sum-mod-price">0đ</span>
-            </div>
-
-            <div class="cfg-line-item">
-              <div>
-                <small class="muted" style="display:block">4. Keycap:</small>
-                <strong id="sum-keycap-name">—</strong>
-              </div>
-              <span id="sum-keycap-price">0đ</span>
-            </div>
-
-            <div class="cfg-total-row">
-              <span>Tổng dự kiến:</span>
-              <b id="cfg-total-display">0đ</b>
-            </div>
-
-            <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px">
-              <a class="btn btn--primary" id="btn-send-cfg-zalo" href="#" target="_blank" rel="noopener" style="justify-content:center;height:48px;font-size:15px">
-                💬 Gửi cấu hình qua Zalo chốt đơn ↗
-              </a>
-              <button type="button" class="btn btn--secondary" id="btn-copy-cfg" style="justify-content:center;height:42px">
-                📋 Sao chép bảng cấu hình
-              </button>
-            </div>
-
-            <p class="muted" style="font-size:12px;margin:14px 0 0;line-height:1.5;text-align:center">
-              * Đơn custom build cần cọc trước 100.000đ. Shop sẽ gửi clip test âm trước khi đóng gói ship COD toàn quốc.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- Filter tabs -->
     <div class="cb-filter-bar" id="cb-filter-tabs">
@@ -491,7 +367,7 @@
       <div>
         <p style="font-size:15px;font-weight:600;margin:0 0 12px">Hỗ trợ khách hàng</p>
         <p class="muted" style="font-size:14px;line-height:1.8">
-          · Đặt cọc 100.000đ, giao COD toàn quốc<br>
+          · Tư vấn & đặt hàng qua Zalo, giao COD toàn quốc<br>
           · Đổi mới trong 7 ngày nếu lỗi nhà sản xuất<br>
           · Dịch vụ Custom Build & Mod phím theo gu riêng
         </p>
@@ -508,7 +384,6 @@
     </div>
     <div style="border-top:1px solid rgb(0 0 0 / .07);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
       <p class="muted" style="font-size:14px;margin:0">© 2026 Keyboard. Bản quyền thuộc về Keyboard.</p>
-      <p class="muted" style="font-size:14px;margin:0"><a class="link" href="admin.html">Trang quản trị (Demo)</a></p>
     </div>
   </div>
 </footer>
@@ -517,9 +392,9 @@
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module">
   import {
-    bindSoundButtons,
     CATALOG,
     vnd,
+    priceLabel,
     firstImg,
     toast
   } from './app.js';
@@ -535,7 +410,6 @@
     const grid = document.getElementById('cb-grid');
     grid.innerHTML = list.map(p => {
       const src = firstImg(p);
-      const soundId = p.soundId || 'graywood';
       const specsHtml = p.buildSpecs ? `
         <div class="kmpd-cb-specs" style="margin:12px 0">
           ${p.buildSpecs.map(([k, v]) => `<div><strong>${k}:</strong> ${v}</div>`).join('')}
@@ -543,7 +417,7 @@
       ` : '';
 
       return `
-        <article class="kmpd-pcard" style="width:100%" data-sound-host>
+        <article class="kmpd-pcard" style="width:100%">
           <span class="kmpd-badge-custom">${p.badge || 'TÁC PHẨM ĐÃ BÀN GIAO'}</span>
           <div class="kmpd-pcard__img">
             <img src="${src}" alt="${p.name}" loading="lazy">
@@ -552,15 +426,10 @@
           <h3 class="kmpd-pcard__name">${p.name}</h3>
           <p class="kmpd-pcard__line">${p.line}</p>
           ${specsHtml}
-          ${(p.audioData || soundId) ? `
-            <button class="kmpd-sound-btn" type="button" ${p.audioData ? `data-sound-file="${p.audioData}" ` : ''}data-sound="${soundId || 'graywood'}">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg>
-              <span>${p.audioData ? 'Nghe âm thực tế 🎵' : 'Nghe âm bản build 🎵'}</span>
-            </button>` : ''}
           <div class="kmpd-pcard__footer">
             <div style="display:flex;flex-direction:column">
               <span class="kmpd-pcard__price-ref">Chi phí hoàn thiện tham khảo:</span>
-              <span class="kmpd-pcard__price">${vnd(p.price)}</span>
+              <span class="kmpd-pcard__price">${priceLabel(p)}</span>
             </div>
             <button class="kmpd-pcard__btn-build" type="button" data-cb-id="${p.id}">
               Nhắn tin đặt build 💬
@@ -570,7 +439,6 @@
       `;
     }).join('');
 
-    bindSoundButtons();
   }
 
   document.getElementById('cb-filter-tabs').addEventListener('click', (e) => {
@@ -598,7 +466,7 @@
       <strong style="display:block;font-size:16px;margin-bottom:8px">${p.name}</strong>
       <p style="margin:0 0 10px;font-size:13px;color:var(--p-muted)">${p.line}</p>
       <div style="font-size:15px;font-weight:700;color:var(--p-action);margin-bottom:12px">
-        Chi phí tham khảo: ${vnd(p.price)}
+        Chi phí tham khảo: ${priceLabel(p)}
       </div>
       <div style="font-size:12px;line-height:1.6;color:var(--p-ink);border-top:1px solid rgb(0 0 0 / .08);padding-top:10px">
         ${p.buildSpecs ? p.buildSpecs.map(([k, v]) => `<div><strong>${k}:</strong> ${v}</div>`).join('') : ''}
@@ -619,107 +487,8 @@
 
   // header search: shared initSearch() in app.js
 
-  // --- CUSTOM BUILD CONFIGURATOR LOGIC ---
-  const CFG_DATA = {
-    kits: [
-      { id: 'monsgeek-m1', name: 'Kit Nhôm MonsGeek M1 V3 QMK', desc: 'Nhôm CNC Anode cao cấp, layout 75%, gasket mount đầm tay', price: 2190000 },
-      { id: 'aula-f75', name: 'Kit AULA F75 Gasket Mount', desc: 'Layout 75%, núm xoay kim loại, 3 mode, pin 4000mAh', price: 950000 },
-      { id: 'mad60-v2', name: 'Kit HE Madlions MAD60 V2', desc: 'Chuyên game Rapid Trigger 0.1mm, Hall Effect từ tính 8000Hz', price: 550000 },
-      { id: 'leobog-hi75c', name: 'Kit LEOBOG Hi75C Pro Màn Hình', desc: 'Màn hình TFT hiển thị pin/gif, núm xoay đa năng', price: 1390000 },
-      { id: 'gravastar-k1', name: 'Kit GravaStar Mercury K1 Robot', desc: 'Vỏ hợp kim nhôm mecha phi thuyền không gian', price: 3200000 }
-    ],
-    switches: [
-      { id: 'sw-graywood', name: 'LEOBOG Graywood V3 (Pack 70 sw)', desc: 'Linear tiếng trầm ấm (Thock), hành trình mượt', price: 330000 },
-      { id: 'sw-reaper', name: 'LEOBOG Reaper Axis (Pack 70 sw)', desc: 'Linear tiếng đanh giòn (Clack), âm nổ to rõ', price: 390000 },
-      { id: 'sw-silent', name: 'Outemu Silent Peach V3 (Pack 70 sw)', desc: 'Siêu êm, chống ồn văn phòng & ban đêm 100%', price: 370000 },
-      { id: 'sw-tactile', name: 'Tactile Holy Panda (Pack 70 sw)', desc: 'Khấc nảy xúc giác nảy rõ, âm chắc khỏe', price: 490000 },
-      { id: 'sw-magnetic', name: 'Hall Effect Magnetic Switch (Pack 70 sw)', desc: 'Switch từ tính nam châm Neodymium, Rapid Trigger 0.1mm', price: 640000 }
-    ],
-    mods: [
-      { id: 'mod-basic', name: 'Gói Mod Cơ Bản', desc: 'Nắn thẳng wire stab + Lube stab Krytox 205g0 chống rattle', price: 120000 },
-      { id: 'mod-advanced', name: 'Gói Mod Nâng Cao', desc: 'Full lube switch + Lube & cân stab + Tape mod 3 lớp làm đầm âm', price: 280000 },
-      { id: 'mod-signature', name: 'Gói Signature KMOD Master', desc: 'Lube thủ công 70 switch + Holee mod stab + Film + Foam Poron + PE', price: 450000 },
-      { id: 'mod-none', name: 'Tự Mod Tại Nhà (Linh kiện gốc)', desc: 'Shop giao kit và linh kiện zin, không tính công mod', price: 0 }
-    ],
-    keycaps: [
-      { id: 'kc-cathedral', name: 'Keycap PBT Nhà Thờ Đức Bà', desc: 'Profile Cherry, nhựa PBT dày 1.5mm, họa tiết kiến trúc SG', price: 590000 },
-      { id: 'kc-moa', name: 'Keycap MOA Cinnamoroll Pastel', desc: 'Profile MOA bo tròn cực êm tay, tone màu pastel', price: 450000 },
-      { id: 'kc-ice', name: 'Keycap XOA Gradient Ice Blue', desc: 'Xuyên LED hông cạnh phím, đổi màu huyền ảo', price: 490000 },
-      { id: 'kc-none', name: 'Không Lấy Keycap (Đã có sẵn)', desc: 'Chỉ build Kit + Switch + Mod, bạn tự gắn keycap ở nhà', price: 0 }
-    ]
-  };
-
-  let cfgSelection = {
-    kit: CFG_DATA.kits[0],
-    switch: CFG_DATA.switches[0],
-    mod: CFG_DATA.mods[1],
-    keycap: CFG_DATA.keycaps[0]
-  };
-
-  function renderConfiguratorOptions() {
-    const renderGroup = (items, selectedId, containerId, category) => {
-      const container = document.getElementById(containerId);
-      if (!container) return;
-      container.innerHTML = items.map(item => `
-        <div class="cfg-option-card ${item.id === selectedId ? 'is-selected' : ''}" data-cfg-cat="${category}" data-cfg-id="${item.id}">
-          <strong>${item.name}</strong>
-          <small>${item.desc}</small>
-          <div class="cfg-price">${item.price === 0 ? 'Miễn phí / 0đ' : vnd(item.price)}</div>
-        </div>
-      `).join('');
-    };
-
-    renderGroup(CFG_DATA.kits, cfgSelection.kit.id, 'cfg-kit-options', 'kit');
-    renderGroup(CFG_DATA.switches, cfgSelection.switch.id, 'cfg-switch-options', 'switch');
-    renderGroup(CFG_DATA.mods, cfgSelection.mod.id, 'cfg-mod-options', 'mod');
-    renderGroup(CFG_DATA.keycaps, cfgSelection.keycap.id, 'cfg-keycap-options', 'keycap');
-
-    updateConfiguratorSummary();
-  }
-
-  function updateConfiguratorSummary() {
-    document.getElementById('sum-kit-name').textContent = cfgSelection.kit.name;
-    document.getElementById('sum-kit-price').textContent = vnd(cfgSelection.kit.price);
-
-    document.getElementById('sum-switch-name').textContent = cfgSelection.switch.name;
-    document.getElementById('sum-switch-price').textContent = vnd(cfgSelection.switch.price);
-
-    document.getElementById('sum-mod-name').textContent = cfgSelection.mod.name;
-    document.getElementById('sum-mod-price').textContent = cfgSelection.mod.price === 0 ? '0đ' : vnd(cfgSelection.mod.price);
-
-    document.getElementById('sum-keycap-name').textContent = cfgSelection.keycap.name;
-    document.getElementById('sum-keycap-price').textContent = cfgSelection.keycap.price === 0 ? '0đ' : vnd(cfgSelection.keycap.price);
-
-    const total = cfgSelection.kit.price + cfgSelection.switch.price + cfgSelection.mod.price + cfgSelection.keycap.price;
-    document.getElementById('cfg-total-display').textContent = vnd(total);
-
-    const zaloMsg = `Chào shop Keyboard, mình đã phối cấu hình Custom Build này trên web:%0A- Kit: ${encodeURIComponent(cfgSelection.kit.name)} (${vnd(cfgSelection.kit.price)})%0A- Switch: ${encodeURIComponent(cfgSelection.switch.name)} (${vnd(cfgSelection.switch.price)})%0A- Gói Mod: ${encodeURIComponent(cfgSelection.mod.name)} (${vnd(cfgSelection.mod.price)})%0A- Keycap: ${encodeURIComponent(cfgSelection.keycap.name)} (${vnd(cfgSelection.keycap.price)})%0A👉 Tổng dự kiến: ${vnd(total)}%0ACho mình chốt cấu hình này nhé!`;
-    document.getElementById('btn-send-cfg-zalo').href = `https://zalo.me/0942109929?text=${zaloMsg}`;
-  }
-
-  document.getElementById('custom-configurator')?.addEventListener('click', (e) => {
-    const card = e.target.closest('.cfg-option-card');
-    if (!card) return;
-    const cat = card.dataset.cfgCat;
-    const id = card.dataset.cfgId;
-    if (cat === 'kit') cfgSelection.kit = CFG_DATA.kits.find(k => k.id === id);
-    if (cat === 'switch') cfgSelection.switch = CFG_DATA.switches.find(s => s.id === id);
-    if (cat === 'mod') cfgSelection.mod = CFG_DATA.mods.find(m => m.id === id);
-    if (cat === 'keycap') cfgSelection.keycap = CFG_DATA.keycaps.find(k => k.id === id);
-    renderConfiguratorOptions();
-  });
-
-  document.getElementById('btn-copy-cfg')?.addEventListener('click', () => {
-    const total = cfgSelection.kit.price + cfgSelection.switch.price + cfgSelection.mod.price + cfgSelection.keycap.price;
-    const plainText = `CẤU HÌNH CUSTOM BUILD PHÍM CƠ TẠI KEYBOARD:\n1. Kit: ${cfgSelection.kit.name} - ${vnd(cfgSelection.kit.price)}\n2. Switch: ${cfgSelection.switch.name} - ${vnd(cfgSelection.switch.price)}\n3. Gói Mod: ${cfgSelection.mod.name} - ${vnd(cfgSelection.mod.price)}\n4. Keycap: ${cfgSelection.keycap.name} - ${vnd(cfgSelection.keycap.price)}\n👉 TỔNG CHI PHÍ: ${vnd(total)}\n(Hotline / Zalo: 0942 109 929)`;
-    navigator.clipboard.writeText(plainText).then(() => {
-      toast('Đã copy bảng cấu hình! Bạn có thể dán vào tin nhắn Zalo gửi shop.');
-    });
-  });
-
   // Initial
   renderCustomBuildGrid();
-  renderConfiguratorOptions();
 </script>
 </body>
 </html>
