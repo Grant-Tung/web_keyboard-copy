@@ -7,7 +7,7 @@
 > *Phiên bản tài liệu: 2.1 (Cập nhật thương hiệu Keyboard, Vercel Static Site, Admin Kho & Sản phẩm, Multi-image)*  
 > *Thương hiệu chính thức: **Keyboard***  
 > *Địa chỉ showroom: Lê Cao Lãng, Thạnh Phú HCM*  
-> *Hotline / Zalo hỗ trợ: 0942 109 929 (https://zalo.me/0942109929)*  
+> *Hotline / Zalo hỗ trợ: 0337 114 122 (https://zalo.me/0337114122)*  
 > *Kênh truyền thông: TikTok [@_strongxxx](https://www.tiktok.com/@_strongxxx)*
 
 ---

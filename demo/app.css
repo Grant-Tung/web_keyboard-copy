@@ -2947,3 +2947,12 @@ body:has(.buybar) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   main > section.footage-section { padding-bottom: 16px; }
   .footage-grid { margin-bottom: 0; }
 }
+
+/* ---------- Back to top (hiện khi lướt xuống sâu, nằm trên cụm nút liên hệ) ---------- */
+.kmod-back-top {
+  background: var(--p-ink);
+  font-size: 20px;
+  font-weight: 700;
+  font-family: inherit;
+}
+.kmod-back-top[hidden] { display: none !important; }

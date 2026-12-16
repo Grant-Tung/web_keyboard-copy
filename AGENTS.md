@@ -8,7 +8,7 @@
 
 - **Tên shop:** `Keyboard` (viết hoa: `KEYBOARD`). Không dùng lại tên cũ `MoneyKeyboard`.
 - **Địa chỉ:** `Lê Cao Lãng, Thạnh Phú HCM`
-- **Hotline / Zalo:** `0942 109 929` (`https://zalo.me/0942109929`)
+- **Hotline / Zalo:** `0337 114 122` (`https://zalo.me/0337114122`)
 - **TikTok:** `@_strongxxx` (`https://www.tiktok.com/@_strongxxx`)
 - **Giờ hoạt động:** `09:00 – 20:00 hàng ngày`
 - **Lưu ý:** Không hiển thị Instagram (`@zynxx_ori`) trong thông tin liên hệ, footer hay modal tư vấn.

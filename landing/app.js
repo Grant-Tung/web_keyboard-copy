@@ -3,8 +3,8 @@
 import CMS_CATALOG from './cms-catalog.js';
 import { rest } from './supabase.js';
 
-export const CONTACT_HOTLINE = '0942 109 929';
-export const CONTACT_ZALO = 'https://zalo.me/0942109929';
+export const CONTACT_HOTLINE = '0337 114 122';
+export const CONTACT_ZALO = 'https://zalo.me/0337114122';
 export const CONTACT_TIKTOK = 'https://www.tiktok.com/@_strongxxx';
 export const CONTACT_INSTAGRAM = '';
 export const CONTACT_ADDRESS = 'Lê Cao Lãng, Thạnh Phú HCM';
@@ -250,6 +250,12 @@ function mountSpeedDial() {
   if ($('#kmod-contact-widget')) return;
   document.body.insertAdjacentHTML('beforeend', `
     <div class="kmod-floating-contact" id="kmod-contact-widget">
+      <!-- Nút về đầu trang: chỉ hiện khi đã lướt xuống sâu -->
+      <button type="button" class="kmod-contact-btn kmod-back-top" id="kmod-back-top" title="Về đầu trang" aria-label="Về đầu trang" hidden>
+        <span aria-hidden="true">↑</span>
+        <span class="kmod-btn-tooltip">Về đầu trang</span>
+      </button>
+
       <!-- Nút Hotline -->
       <a href="tel:${CONTACT_HOTLINE.replace(/\s+/g, '')}" class="kmod-contact-btn kmod-contact-btn--phone" title="Gọi Hotline: ${CONTACT_HOTLINE}" aria-label="Gọi Hotline">
         <span>📞</span>
@@ -264,6 +270,14 @@ function mountSpeedDial() {
       </a>
     </div>
   `);
+  const backTop = $('#kmod-back-top');
+  const toggleBackTop = () => { backTop.hidden = window.scrollY < 600; };
+  toggleBackTop();
+  window.addEventListener('scroll', toggleBackTop, { passive: true });
+  backTop.addEventListener('click', () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
 }
 
 // Universal dialog closer (backdrop click and data-close-dialog)

@@ -3002,3 +3002,12 @@ body:has(.buybar) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   /* the header already has "Chat Zalo": one floating button (call) covers less of the right-hand column */
   body:has(.nav__actions [href*="zalo.me"]) .kmod-contact-btn--zalo { display: none; }
 }
+
+/* ---------- Back to top (hiện khi lướt xuống sâu, nằm trên cụm nút liên hệ) ---------- */
+.kmod-back-top {
+  background: var(--p-ink);
+  font-size: 20px;
+  font-weight: 700;
+  font-family: inherit;
+}
+.kmod-back-top[hidden] { display: none !important; }
